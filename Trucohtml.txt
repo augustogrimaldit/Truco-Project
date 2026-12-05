@@ -1,0 +1,1229 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Truco entre amigos</title>
+
+  <script src="https://unpkg.com/react@18.3.1/umd/react.production.min.js"></script>
+  <script src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.production.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
+
+  <style>
+    :root {
+      color-scheme: dark;
+      font-family: system-ui, sans-serif;
+      background: #10251e;
+      color: #f3f5ee;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; }
+    main { max-width: 1050px; margin: auto; padding: 20px; }
+    h1, h2, h3 { margin-top: 0; }
+    h1 { font-size: clamp(1.6rem, 5vw, 2.3rem); }
+    button, input, select {
+      font: inherit;
+      border-radius: 9px;
+      padding: 11px;
+      border: 1px solid #638272;
+    }
+    button { background: #294c3d; color: white; cursor: pointer; }
+    button:hover:enabled { background: #38634f; }
+    button:disabled { opacity: .45; cursor: default; }
+    input, select { background: #16382b; color: white; max-width: 100%; }
+    label { display: grid; gap: 6px; }
+    p { line-height: 1.55; }
+    .muted { color: #b8cbbf; }
+    .panel {
+      background: #18382b;
+      border: 1px solid #345848;
+      border-radius: 15px;
+      padding: 18px;
+      margin: 15px 0;
+    }
+    .row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+    .between { justify-content: space-between; }
+    .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+    .actions { display: flex; flex-wrap: wrap; gap: 8px; margin: 14px 0; }
+    .cards {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      justify-content: center;
+      min-height: 115px;
+      align-items: center;
+    }
+    .card {
+      background: #fff9e7;
+      color: #17271e;
+      border: 3px solid #e5cf90;
+      min-width: 82px;
+      min-height: 108px;
+      padding: 10px;
+      display: grid;
+      place-items: center;
+      font-weight: bold;
+    }
+    .card:hover:enabled { background: #fff2c8; }
+    .card .number { font-size: 1.9rem; }
+    .back {
+      background: repeating-linear-gradient(
+        45deg, #254978, #254978 8px, #335988 8px, #335988 16px
+      );
+      border-color: #b9c7d9;
+      color: white;
+    }
+    .smallcard {
+      font-size: .95rem;
+      background: #f8f1dc;
+      color: #192c20;
+      padding: 9px;
+      border-radius: 8px;
+      display: inline-block;
+      margin: 3px;
+    }
+    .score { font-size: 1.4rem; font-weight: bold; }
+    .badge { background: #0e251c; border-radius: 8px; padding: 5px 9px; }
+    .error { background: #652d2d; padding: 12px; border-radius: 8px; }
+    .notice { background: #43552b; padding: 12px; border-radius: 8px; }
+    .log { max-height: 230px; overflow: auto; padding-left: 22px; }
+    .log li { padding: 4px; }
+    details { margin: 12px 0; }
+    summary { cursor: pointer; font-weight: bold; }
+    table { border-collapse: collapse; width: 100%; margin: 14px 0; }
+    td, th {
+      padding: 8px;
+      border-bottom: 1px solid #44614f;
+      text-align: left;
+    }
+    a { color: #a7dfff; }
+    .tablearea {
+      background: radial-gradient(ellipse, #2b694a, #1a4833);
+      border-radius: 15px;
+      padding: 18px;
+      min-height: 150px;
+    }
+    @media (max-width: 650px) {
+      .grid { grid-template-columns: 1fr; }
+      main { padding: 12px; }
+      .panel { padding: 13px; }
+      .card { min-width: 73px; }
+    }
+  </style>
+</head>
+
+<body>
+<div id="root">
+  <main>
+    <section class="panel">
+      <h1>Truco</h1>
+      <p id="startup-message">
+        Cargando… / Loading…
+      </p>
+    </section>
+  </main>
+</div>
+
+<script>
+  /* Show a useful message instead of a blank green screen if startup fails. */
+  window.addEventListener("error", function(event) {
+    var message = document.getElementById("startup-message");
+    if (!message) return;
+
+    if (event.target && event.target.tagName === "SCRIPT") {
+      message.textContent =
+        "No se pudo cargar un archivo. Comprobá tu conexión y que " +
+        "visual-i18n.js esté junto a index.html. / A script could not load. " +
+        "Check your connection and put visual-i18n.js beside index.html.";
+    } else {
+      message.textContent =
+        "Error al iniciar / Startup error: " +
+        (event.message || "Revisá la consola del navegador / Check the browser console.");
+    }
+  }, true);
+</script>
+
+<script>
+"use strict";
+
+/* Browser-safe public credentials only.
+   Bots work without these. Never use a secret or service-role key. */
+const SUPABASE_URL = "YOUR_SUPABASE_URL";
+const SUPABASE_PUBLIC_KEY = "YOUR_SUPABASE_PUBLIC_KEY";
+
+/* Translation-aware React element helper. */
+const h = (type, props, ...children) => {
+  const ui = window.TrucoUI;
+
+  const translateChild = child => {
+    if (typeof child === "string") {
+      return ui ? ui.translate(child) : child;
+    }
+    if (Array.isArray(child)) return child.map(translateChild);
+    return child;
+  };
+
+  const translatedProps = props ? {...props} : props;
+
+  if (translatedProps && ui) {
+    ["placeholder", "aria-label", "title"].forEach(key => {
+      if (typeof translatedProps[key] === "string") {
+        translatedProps[key] = ui.translate(translatedProps[key]);
+      }
+    });
+  }
+
+  return React.createElement(
+    type,
+    translatedProps,
+    ...children.map(translateChild)
+  );
+};
+
+const {useState, useEffect, useRef} = React;
+const SUITS = ["espada", "basto", "oro", "copa"];
+const SYMBOL = {espada: "⚔", basto: "♣", oro: "☀", copa: "◉"};
+const NUMBERS = [1, 2, 3, 4, 5, 6, 7, 10, 11, 12];
+
+const deck = () => SUITS.flatMap(s =>
+  NUMBERS.map(n => ({id: s + n, s, n}))
+);
+const clone = x => JSON.parse(JSON.stringify(x));
+const cardName = c => c.n + " de " + c.s;
+const playerName = p => p === 0 ? "Jugador 1" : "Jugador 2";
+
+function rank(c) {
+  if (c.n === 1 && c.s === "espada") return 14;
+  if (c.n === 1 && c.s === "basto") return 13;
+  if (c.n === 7 && c.s === "espada") return 12;
+  if (c.n === 7 && c.s === "oro") return 11;
+  return {
+    3: 10, 2: 9, 1: 8, 12: 7, 11: 6,
+    10: 5, 7: 4, 6: 3, 5: 2, 4: 1
+  }[c.n];
+}
+
+function envido(cards) {
+  const value = c => c.n >= 10 ? 0 : c.n;
+  let best = Math.max(...cards.map(value));
+
+  for (let i = 0; i < cards.length; i++) {
+    for (let j = i + 1; j < cards.length; j++) {
+      if (cards[i].s === cards[j].s) {
+        best = Math.max(best, 20 + value(cards[i]) + value(cards[j]));
+      }
+    }
+  }
+  return best;
+}
+
+function shuffle(a) {
+  const b = a.slice();
+  for (let i = b.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [b[i], b[j]] = [b[j], b[i]];
+  }
+  return b;
+}
+
+/* Store language-independent events for both multiplayer players. */
+function log(g, text) {
+  g.log.push(
+    window.TrucoUI ? window.TrucoUI.makeEvent(text) : text
+  );
+}
+
+function handStrength(cards) {
+  const r = cards.map(rank).sort((a, b) => b - a);
+  return (r[0] * .5 + r[1] * .35 + r[2] * .15) / 14;
+}
+
+function deal(g) {
+  const d = shuffle(deck());
+  g.hands = [d.slice(0, 3), d.slice(3, 6)];
+  g.played = [[], []];
+  g.table = [null, null];
+  g.tricks = [];
+  g.turn = g.mano;
+  g.truco = {value: 1, raiser: null};
+  g.pending = null;
+  g.envidoDone = false;
+  g.bidBy = [false, false];
+  g.phase = "playing";
+  g.winner = null;
+  g.log = [];
+  log(g, "Nueva mano. Es mano " + playerName(g.mano) + ".");
+  return g;
+}
+
+function newGame() {
+  return deal({
+    points: [0, 0],
+    mano: 0,
+    hand: 1,
+    stats: {shown: 0, bluffs: 0}
+  });
+}
+
+/* A null trick result means a tie. */
+function handWinner(tricks, mano) {
+  if (tricks.length < 2) return undefined;
+
+  const [a, b, c] = tricks;
+  if (a === null && b !== null) return b;
+  if (a !== null && (b === a || b === null)) return a;
+
+  if (tricks.length < 3) return undefined;
+  if (c !== null) return c;
+  if (a !== null) return a;
+  if (b !== null) return b;
+  return mano;
+}
+
+function finishHand(g, winner, points, reason) {
+  g.points[winner] += points;
+  g.winner = winner;
+  g.pending = null;
+  g.phase = g.points[winner] >= 30 ? "finished" : "done";
+
+  if (g.bidBy[0]) {
+    g.stats.shown++;
+    if (handStrength(g.hands[0]) < .52) g.stats.bluffs++;
+  }
+
+  log(g, playerName(winner) + " suma " + points + " por " + reason + ".");
+  if (g.phase === "finished") {
+    log(g, playerName(winner) + " ganó la partida.");
+  }
+}
+
+function faltaValue(g, winner) {
+  return Math.max(...g.points) < 15
+    ? 15 - g.points[winner]
+    : 30 - Math.max(...g.points);
+}
+
+function canEnvido(g, p) {
+  return g.phase === "playing" &&
+    !g.envidoDone &&
+    g.tricks.length === 0 &&
+    g.played[p].length === 0 &&
+    (!g.pending ||
+      (g.pending.kind === "truco" && g.pending.target === p));
+}
+
+function envidoOptions(pending) {
+  const chain = pending && pending.kind === "envido"
+    ? pending.chain
+    : [];
+
+  if (chain.includes("falta")) return [];
+
+  const out = [];
+  if (!chain.includes("real") &&
+      chain.filter(x => x === "envido").length < 2) {
+    out.push("envido");
+  }
+  if (!chain.includes("real")) out.push("real");
+  out.push("falta");
+  return out;
+}
+
+function canTruco(g, p) {
+  return g.phase === "playing" &&
+    !g.pending &&
+    g.turn === p &&
+    g.truco.value < 4 &&
+    (g.truco.raiser === null || g.truco.raiser === p);
+}
+
+function envidoTotal(chain) {
+  return chain.reduce(
+    (total, bid) => total + (bid === "envido" ? 2 : bid === "real" ? 3 : 0),
+    0
+  );
+}
+
+function trucoName(n) {
+  return {2: "Truco", 3: "Retruco", 4: "Vale cuatro"}[n];
+}
+
+function act(state, p, a) {
+  const g = clone(state);
+
+  if (a.type === "next") {
+    if (g.phase !== "done") throw Error("La mano todavía no terminó.");
+    g.mano = 1 - g.mano;
+    g.hand++;
+    return deal(g);
+  }
+
+  if (g.phase !== "playing") throw Error("La mano ya terminó.");
+  const q = g.pending;
+
+  if (a.type === "envido") {
+    if (q && q.kind === "envido") {
+      if (q.target !== p) throw Error("Esperá la respuesta.");
+    } else if (!canEnvido(g, p)) {
+      throw Error("No se puede cantar envido ahora.");
+    }
+
+    if (!envidoOptions(q).includes(a.bid)) {
+      throw Error("Canto de envido inválido.");
+    }
+
+    const chain = q && q.kind === "envido"
+      ? q.chain.concat(a.bid)
+      : [a.bid];
+
+    const decline = q && q.kind === "envido"
+      ? envidoTotal(q.chain)
+      : 1;
+
+    const resume = q && q.kind === "envido" ? q.resume : q;
+
+    g.pending = {
+      kind: "envido", from: p, target: 1 - p,
+      chain, decline, resume
+    };
+
+    const names = {
+      envido: "Envido", real: "Real envido", falta: "Falta envido"
+    };
+    log(g, playerName(p) + ": " + names[a.bid] + ".");
+    return g;
+  }
+
+  if (a.type === "answer") {
+    if (!q || q.target !== p) {
+      throw Error("No te corresponde responder.");
+    }
+
+    if (q.kind === "truco") {
+      if (!a.yes) {
+        finishHand(g, q.from, g.truco.value, "truco no querido");
+      } else {
+        g.truco.value = q.level;
+        g.truco.raiser = p;
+        g.pending = null;
+        log(g, playerName(p) + ": Quiero.");
+      }
+      return g;
+    }
+
+    if (q.kind === "envido") {
+      let winner, amount;
+
+      if (a.yes) {
+        const values = g.hands.map(envido);
+        winner = values[0] === values[1]
+          ? g.mano
+          : values[0] > values[1] ? 0 : 1;
+
+        amount = q.chain.includes("falta")
+          ? faltaValue(g, winner)
+          : envidoTotal(q.chain);
+
+        log(g, "Envido querido: " + values[0] + " a " + values[1] + ".");
+      } else {
+        winner = q.from;
+        amount = q.decline;
+        log(g, playerName(p) + ": No quiero el envido.");
+      }
+
+      g.points[winner] += amount;
+      g.envidoDone = true;
+      g.pending = q.resume;
+      log(g, playerName(winner) + " suma " + amount + " de envido.");
+
+      if (g.points[winner] >= 30) {
+        g.phase = "finished";
+        g.winner = winner;
+        g.pending = null;
+        log(g, playerName(winner) + " ganó la partida.");
+      }
+      return g;
+    }
+  }
+
+  if (a.type === "truco") {
+    if (q) {
+      if (q.kind !== "truco" || q.target !== p || q.level >= 4) {
+        throw Error("No se puede subir el truco.");
+      }
+      g.truco.value = q.level;
+      g.pending = {
+        kind: "truco", from: p, target: 1 - p, level: q.level + 1
+      };
+    } else {
+      if (!canTruco(g, p)) throw Error("No se puede cantar truco ahora.");
+      g.pending = {
+        kind: "truco", from: p, target: 1 - p,
+        level: g.truco.value + 1
+      };
+    }
+
+    g.bidBy[p] = true;
+    log(g, playerName(p) + ": " + trucoName(g.pending.level) + ".");
+    return g;
+  }
+
+  if (q || g.turn !== p) throw Error("Esperá tu turno.");
+
+  if (a.type === "fold") {
+    finishHand(g, 1 - p, g.truco.value, "irse al mazo");
+    return g;
+  }
+
+  if (a.type !== "play") throw Error("Acción desconocida.");
+
+  const card = g.hands[p].find(c => c.id === a.id);
+  if (!card || g.played[p].some(c => c.id === card.id)) {
+    throw Error("Carta inválida.");
+  }
+
+  g.played[p].push(card);
+  g.table[p] = card;
+  log(g, playerName(p) + " juega " + cardName(card) + ".");
+
+  if (!g.table[1 - p]) {
+    g.turn = 1 - p;
+    return g;
+  }
+
+  const r0 = rank(g.table[0]);
+  const r1 = rank(g.table[1]);
+  const winner = r0 === r1 ? null : r0 > r1 ? 0 : 1;
+  g.tricks.push(winner);
+
+  log(g, winner === null
+    ? "Baza parda."
+    : playerName(winner) + " gana la baza.");
+
+  const result = handWinner(g.tricks, g.mano);
+
+  if (result !== undefined) {
+    finishHand(g, result, g.truco.value, "la mano");
+  } else {
+    g.turn = winner === null ? g.mano : winner;
+    g.table = [null, null];
+  }
+  return g;
+}
+
+/* AI uses its own cards and public opponent cards, not the hidden hand. */
+function available(g, p) {
+  return g.hands[p].filter(c =>
+    !g.played[p].some(x => x.id === c.id)
+  );
+}
+
+function unseen(g, p) {
+  const ids = new Set(
+    g.hands[p].concat(g.played[1 - p]).map(c => c.id)
+  );
+  return deck().filter(c => !ids.has(c.id));
+}
+
+function envidoProbability(g, p, samples = 180) {
+  const mine = envido(g.hands[p]);
+  const known = g.played[1 - p];
+  const pool = unseen(g, p);
+  let wins = 0;
+
+  for (let i = 0; i < samples; i++) {
+    const theirCards = known.concat(
+      shuffle(pool).slice(0, 3 - known.length)
+    );
+    const other = envido(theirCards);
+    if (mine > other || (mine === other && g.mano === p)) wins++;
+  }
+  return wins / samples;
+}
+
+function botAction(g, p, difficulty) {
+  const q = g.pending;
+  const cards = available(g, p);
+  const strength = handStrength(g.hands[p]);
+  const humanBluffRate = (g.stats.bluffs + 1) / (g.stats.shown + 4);
+  const ev = envido(g.hands[p]);
+  const chance = () => Math.random();
+
+  if (q && q.target !== p) return null;
+
+  if (q && q.kind === "envido") {
+    if (difficulty === "easy") {
+      return {type: "answer", yes: chance() < .6};
+    }
+
+    const options = envidoOptions(q);
+    if (ev >= 31 && options.length &&
+        chance() < (difficulty === "hard" ? .65 : .35)) {
+      return {
+        type: "envido",
+        bid: options.includes("real") ? "real" : "falta"
+      };
+    }
+
+    const probability = difficulty === "hard"
+      ? envidoProbability(g, p)
+      : ev >= 27 ? .8 : ev >= 23 ? .5 : .2;
+
+    const offered = q.chain.includes("falta")
+      ? Math.max(faltaValue(g, p), faltaValue(g, 1 - p))
+      : envidoTotal(q.chain);
+
+    const threshold = Math.max(
+      .18, (offered - q.decline) / (2 * offered)
+    );
+
+    return {type: "answer", yes: probability > threshold};
+  }
+
+  if (q && q.kind === "truco") {
+    if (canEnvido(g, p) && ev >= 27 && difficulty !== "easy") {
+      return {type: "envido", bid: ev >= 31 ? "real" : "envido"};
+    }
+
+    if (difficulty === "easy") {
+      return {type: "answer", yes: chance() < .65};
+    }
+
+    let belief = strength;
+    if (g.tricks.includes(p)) belief += .12;
+    if (g.tricks.includes(1 - p)) belief -= .12;
+    if (difficulty === "hard") {
+      belief += (humanBluffRate - .25) * .35;
+    }
+
+    if (q.level < 4 && belief > .78 && chance() < .5) {
+      return {type: "truco"};
+    }
+
+    return {
+      type: "answer",
+      yes: belief > (difficulty === "hard" ? .40 : .49)
+    };
+  }
+
+  if (g.turn !== p) return null;
+
+  if (canEnvido(g, p)) {
+    const bluff = difficulty === "easy" ? .06
+      : difficulty === "medium" ? .12 : .18;
+
+    if (ev >= (difficulty === "easy" ? 29 : 26) || chance() < bluff) {
+      return {
+        type: "envido",
+        bid: ev >= 31 && difficulty !== "easy" ? "real" : "envido"
+      };
+    }
+  }
+
+  if (canTruco(g, p)) {
+    const bluff = difficulty === "easy" ? .05
+      : difficulty === "medium" ? .12
+      : .12 + .16 * (1 - humanBluffRate);
+
+    if (strength > .72 || chance() < bluff) return {type: "truco"};
+  }
+
+  if (difficulty === "easy") {
+    return {
+      type: "play",
+      id: cards[Math.floor(chance() * cards.length)].id
+    };
+  }
+
+  const sorted = cards.slice().sort((a, b) => rank(a) - rank(b));
+  const opponent = g.table[1 - p];
+  let chosen;
+
+  if (opponent) {
+    const winning = sorted.filter(c => rank(c) > rank(opponent));
+    const tying = sorted.filter(c => rank(c) === rank(opponent));
+
+    chosen = winning[0] ||
+      (g.tricks[0] === p ? tying[0] : null) ||
+      sorted[0];
+  } else if (difficulty === "medium") {
+    chosen = sorted[sorted.length - 1];
+  } else {
+    const pool = unseen(g, p);
+    const probability = c =>
+      pool.filter(x => rank(x) < rank(c)).length / Math.max(1, pool.length);
+
+    chosen = sorted.find(c => probability(c) >= .65) ||
+      sorted[sorted.length - 1];
+
+    if (g.tricks[0] === p && sorted.length > 1) chosen = sorted[0];
+  }
+
+  return {type: "play", id: chosen.id};
+}
+
+function runTests() {
+  const check = (ok, label) => {
+    if (!ok) throw Error(label);
+  };
+  const c = (s, n) => ({s, n, id: s + n});
+
+  check(rank(c("espada", 1)) > rank(c("basto", 1)), "Anchos");
+  check(rank(c("oro", 7)) > rank(c("copa", 3)), "Siete de oro");
+  check(envido([c("oro", 6), c("oro", 7), c("copa", 12)]) === 33, "Envido 33");
+  check(envido([c("oro", 10), c("oro", 12), c("copa", 3)]) === 20, "Figuras");
+  check(envido([c("oro", 7), c("copa", 6), c("espada", 5)]) === 7, "Sin pareja");
+  check(handWinner([null, 1], 0) === 1, "Primera parda");
+  check(handWinner([0, null], 1) === 0, "Segunda parda");
+  check(handWinner([0, 1, null], 1) === 0, "Tercera parda");
+  check(handWinner([null, null, null], 1) === 1, "Todas pardas");
+  check(handWinner([0, 1], 0) === undefined, "Necesita tercera");
+
+  let g = newGame();
+  const p = g.turn;
+  g = act(g, p, {type: "truco"});
+  g = act(g, 1 - p, {type: "answer", yes: false});
+  check(g.points[p] === 1 && g.phase === "done", "Truco rechazado");
+
+  g = newGame();
+  g = act(g, g.turn, {type: "envido", bid: "envido"});
+  const first = g.pending.from;
+  g = act(g, 1 - first, {type: "envido", bid: "envido"});
+  g = act(g, first, {type: "answer", yes: false});
+  check(g.points[1 - first] === 2, "Envido envido rechazado");
+
+  g = newGame();
+  const firstPlayer = g.turn;
+  g = act(g, firstPlayer, {type: "truco"});
+  g = act(g, 1 - firstPlayer, {type: "envido", bid: "envido"});
+  g = act(g, firstPlayer, {type: "answer", yes: false});
+  check(g.pending.kind === "truco", "Prioridad de envido");
+
+  check(faltaValue({points: [4, 8]}, 0) === 11, "Falta en malas");
+  check(faltaValue({points: [18, 22]}, 0) === 8, "Falta en buenas");
+
+  let rejected = false;
+  try {
+    act(newGame(), 1, {type: "play", id: "inexistente"});
+  } catch (_) {
+    rejected = true;
+  }
+  check(rejected, "Rechazo de acción ilegal");
+
+  return "16 pruebas básicas aprobadas.";
+}
+
+const configured = SUPABASE_URL.startsWith("https://") &&
+  SUPABASE_PUBLIC_KEY.length > 0 &&
+  !SUPABASE_PUBLIC_KEY.startsWith("YOUR_");
+
+const sb = configured && window.supabase
+  ? window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLIC_KEY)
+  : null;
+
+/* Replaced by the illustrated component in visual-i18n.js. */
+function Card({c, onClick, disabled, back}) {
+  if (back) {
+    return h("div", {
+      className: "card back",
+      "aria-label": "Carta oculta"
+    }, "TRUCO");
+  }
+
+  return h("button", {
+    className: "card", onClick, disabled,
+    "aria-label": cardName(c)
+  },
+    h("span", {className: "number"}, c.n),
+    h("span", null, SYMBOL[c.s] + " " + c.s)
+  );
+}
+
+/* Replaced by the full bilingual guide in visual-i18n.js. */
+function Guide() {
+  return h("section", {className: "panel"},
+    h("h2", null, "Cómo jugar"),
+    h("p", null,
+      "Truco argentino para dos personas, a 30 puntos, sin flor.")
+  );
+}
+
+function App() {
+  const [mode, setMode] = useState("bot");
+  const [difficulty, setDifficulty] = useState("medium");
+  const [game, setGame] = useState(newGame);
+  const [room, setRoom] = useState(null);
+  const [uid, setUid] = useState(null);
+  const [code, setCode] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState("");
+  const [message, setMessage] = useState("");
+  const [guide, setGuide] = useState(false);
+  const busyRef = useRef(false);
+
+  const me = mode === "bot" ? 0
+    : room && uid === room.player1 ? 0 : 1;
+
+  const g = mode === "online" && room ? room.state : game;
+  const waiting = mode === "online" && (!room || !room.player2);
+  const actionable = !busy && !waiting && g.phase === "playing";
+  const myTurn = actionable && !g.pending && g.turn === me;
+  const reply = actionable && g.pending && g.pending.target === me;
+
+  function acceptRoom(row) {
+    if (!row) return;
+
+    setRoom(previous =>
+      previous && previous.id === row.id &&
+      previous.version > row.version ? previous : row
+    );
+  }
+
+  async function identity() {
+    if (!sb) {
+      throw Error("Multijugador no configurado. Podés jugar contra bots.");
+    }
+
+    const result = await sb.auth.getSession();
+    if (result.error) throw result.error;
+
+    let user = result.data.session && result.data.session.user;
+
+    if (!user) {
+      const signed = await sb.auth.signInAnonymously();
+      if (signed.error) throw signed.error;
+      user = signed.data.user;
+    }
+
+    setUid(user.id);
+    return user.id;
+  }
+
+  async function loadRoom(id) {
+    const result = await sb.from("truco_rooms")
+      .select("*").eq("id", id).single();
+
+    if (result.error) throw result.error;
+    acceptRoom(result.data);
+    return result.data;
+  }
+
+  useEffect(() => {
+    if (mode !== "online" || !room || !sb) return;
+
+    let alive = true;
+    const id = room.id;
+
+    async function refresh() {
+      try {
+        const result = await sb.from("truco_rooms")
+          .select("*").eq("id", id).single();
+
+        if (result.error) throw result.error;
+        if (alive) acceptRoom(result.data);
+      } catch (e) {
+        if (alive) setError(e.message);
+      }
+    }
+
+    const channel = sb.channel("room:" + id)
+      .on("postgres_changes", {
+        event: "UPDATE",
+        schema: "public",
+        table: "truco_rooms",
+        filter: "id=eq." + id
+      }, payload => {
+        if (alive) acceptRoom(payload.new);
+      })
+      .subscribe(status => {
+        if (alive && status === "SUBSCRIBED") refresh();
+      });
+
+    const timer = setInterval(refresh, 5000);
+
+    return () => {
+      alive = false;
+      clearInterval(timer);
+      sb.removeChannel(channel);
+    };
+  }, [mode, room && room.id]);
+
+  async function withBusy(fn) {
+    if (busyRef.current) return;
+
+    busyRef.current = true;
+    setBusy(true);
+    setError("");
+
+    try {
+      await fn();
+    } catch (e) {
+      setError(e.message || String(e));
+    } finally {
+      busyRef.current = false;
+      setBusy(false);
+    }
+  }
+
+  async function send(action) {
+    await withBusy(async () => {
+      if (mode === "bot") {
+        setGame(act(game, 0, action));
+        return;
+      }
+
+      if (!room || !room.player2) {
+        throw Error("Esperá a que entre tu amigo.");
+      }
+
+      if (action.type === "next" && me !== 0) {
+        throw Error("El creador inicia la siguiente mano.");
+      }
+
+      const next = act(room.state, me, action);
+      const result = await sb.rpc("update_truco_room", {
+        i_id: room.id,
+        i_version: room.version,
+        i_state: next
+      });
+
+      if (result.error) {
+        await loadRoom(room.id);
+        throw result.error;
+      }
+
+      if (!result.data || !result.data.length) {
+        throw Error("No se recibió el estado de la sala.");
+      }
+      acceptRoom(result.data[0]);
+    });
+  }
+
+  useEffect(() => {
+    if (mode !== "bot" || busy || game.phase !== "playing") return;
+
+    const actor = game.pending ? game.pending.target : game.turn;
+    if (actor !== 1) return;
+
+    const timer = setTimeout(() => {
+      try {
+        const action = botAction(game, 1, difficulty);
+        if (action) setGame(act(game, 1, action));
+      } catch (e) {
+        setError("Error del bot: " + e.message);
+      }
+    }, 850);
+
+    return () => clearTimeout(timer);
+  }, [game, mode, difficulty, busy]);
+
+  async function createRoom() {
+    await withBusy(async () => {
+      await identity();
+
+      const result = await sb.rpc("create_truco_room", {
+        i_state: newGame()
+      });
+      if (result.error) throw result.error;
+      if (!result.data || !result.data.length) {
+        throw Error("No se pudo crear la sala.");
+      }
+
+      const created = result.data[0];
+      acceptRoom(created);
+      try {
+        localStorage.setItem("truco-room", created.id);
+      } catch (_) {}
+
+      setMode("online");
+      setMessage("Compartí el código " + created.code + ".");
+    });
+  }
+
+  async function joinRoom() {
+    await withBusy(async () => {
+      await identity();
+
+      const cleaned = code.trim().toUpperCase();
+      if (!/^[A-F0-9]{6}$/.test(cleaned)) {
+        throw Error("Ingresá un código de seis caracteres.");
+      }
+
+      const result = await sb.rpc("join_truco_room", {
+        i_code: cleaned
+      });
+      if (result.error) throw result.error;
+      if (!result.data || !result.data.length) {
+        throw Error("No se encontró la sala.");
+      }
+
+      const joined = result.data[0];
+      acceptRoom(joined);
+      try {
+        localStorage.setItem("truco-room", joined.id);
+      } catch (_) {}
+
+      setMode("online");
+      setMessage("");
+    });
+  }
+
+  async function recoverRoom() {
+    await withBusy(async () => {
+      await identity();
+
+      let id = null;
+      try {
+        id = localStorage.getItem("truco-room");
+      } catch (_) {}
+
+      if (!id) {
+        throw Error("No hay una sala guardada en este navegador.");
+      }
+
+      await loadRoom(id);
+      setMode("online");
+      setMessage("");
+    });
+  }
+
+  function botMode() {
+    setMode("bot");
+    setRoom(null);
+    setGame(newGame());
+    setError("");
+    setMessage("");
+  }
+
+  const q = g.pending;
+  const controls = [];
+
+  function button(label, action, key) {
+    return h("button", {
+      key: key || label,
+      disabled: busy,
+      onClick: () => send(action)
+    }, label);
+  }
+
+  if (reply) {
+    controls.push(button("Quiero", {type: "answer", yes: true}));
+    controls.push(button("No quiero", {type: "answer", yes: false}));
+
+    if (q.kind === "truco" && q.level < 4) {
+      controls.push(button(trucoName(q.level + 1), {type: "truco"}));
+    }
+
+    if (q.kind === "envido") {
+      envidoOptions(q).forEach(bid => {
+        controls.push(button({
+          envido: "Envido",
+          real: "Real envido",
+          falta: "Falta envido"
+        }[bid], {type: "envido", bid}, bid));
+      });
+    }
+  }
+
+  if (actionable && canEnvido(g, me) && (myTurn || reply)) {
+    envidoOptions(null).forEach(bid => {
+      controls.push(button({
+        envido: "Envido",
+        real: "Real envido",
+        falta: "Falta envido"
+      }[bid], {type: "envido", bid}, bid));
+    });
+  }
+
+  if (myTurn) {
+    if (canTruco(g, me)) {
+      controls.push(button(trucoName(g.truco.value + 1), {type: "truco"}));
+    }
+    controls.push(button("Ir al mazo", {type: "fold"}));
+  }
+
+  const showHands = g.phase === "done" || g.phase === "finished";
+
+  const status = waiting ? "Esperando al segundo jugador…"
+    : g.phase === "finished"
+      ? g.winner === me ? "¡Ganaste la partida!" : "El rival ganó la partida."
+    : g.phase === "done"
+      ? g.winner === me ? "Ganaste la mano." : "El rival ganó la mano."
+    : q
+      ? q.target === me ? "Te toca responder." : "Esperando respuesta del rival."
+    : g.turn === me
+      ? "Tu turno: jugá una carta o cantá." : "Turno del rival.";
+
+  const pendingText = q
+    ? q.kind === "truco"
+      ? trucoName(q.level)
+      : q.chain.map(bid => ({
+          envido: "Envido", real: "Real", falta: "Falta"
+        })[bid]).join(" + ")
+    : "";
+
+  return h("main", null,
+    h("header", {className: "row between"},
+      h("div", null,
+        h("h1", null, "Truco entre amigos"),
+        h("span", {className: "muted"},
+          "Argentino · 1 contra 1 · 30 puntos · sin flor")
+      ),
+      h("button", {onClick: () => setGuide(!guide)},
+        guide ? "Cerrar guía" : "Cómo jugar")
+    ),
+
+    h("section", {className: "panel"},
+      h("div", {className: "row"},
+        h("label", null, "Bot",
+          h("select", {
+            value: difficulty,
+            disabled: busy,
+            onChange: e => setDifficulty(e.target.value)
+          },
+            h("option", {value: "easy"}, "Fácil"),
+            h("option", {value: "medium"}, "Medio"),
+            h("option", {value: "hard"}, "Difícil")
+          )
+        ),
+        h("button", {onClick: botMode, disabled: busy},
+          "Nueva partida contra bot"),
+        h("button", {onClick: createRoom, disabled: busy || !sb},
+          "Crear sala"),
+        h("input", {
+          value: code,
+          maxLength: 6,
+          placeholder: "Código de sala",
+          "aria-label": "Código de sala",
+          onChange: e => setCode(e.target.value.toUpperCase())
+        }),
+        h("button", {onClick: joinRoom, disabled: busy || !sb}, "Entrar"),
+        h("button", {onClick: recoverRoom, disabled: busy || !sb},
+          "Recuperar sala")
+      ),
+
+      !sb && h("p", {className: "muted"},
+        "Bots disponibles. Configurá Supabase para habilitar salas privadas."),
+
+      mode === "online" && room && h("p", null,
+        "Sala: ", h("strong", null, room.code),
+        " · Sos ", playerName(me),
+        " · Compartí este código con tu amigo."),
+
+      h("p", {className: "muted"},
+        "Crear o iniciar una partida nueva abandona la vista actual. Las salas no se borran automáticamente.")
+    ),
+
+    error && h("p", {className: "error", role: "alert"}, error),
+    message && h("p", {className: "notice"}, message),
+    guide && h(Guide),
+
+    h("section", {className: "panel"},
+      h("div", {className: "row between"},
+        h("span", {className: "score"},
+          "Vos " + g.points[me] + " — " + g.points[1 - me] + " Rival"),
+        h("span", {className: "badge"},
+          "Mano " + g.hand + " · " +
+          (g.mano === me ? "Sos mano" : "Rival es mano"))
+      ),
+
+      h("p", {role: "status", "aria-live": "polite"},
+        status,
+        pendingText ? " Canto pendiente: " : "",
+        pendingText,
+        pendingText ? "." : ""
+      ),
+
+      h("div", {className: "cards"},
+        g.hands[1 - me].map(c => showHands
+          ? h(Card, {key: c.id, c, disabled: true})
+          : h(Card, {key: c.id, back: true}))
+      ),
+
+      h("div", {className: "tablearea"},
+        h("div", {className: "grid"},
+          h("div", null,
+            h("strong", null, "Tus cartas jugadas"),
+            h("div", null, g.played[me].map(c =>
+              h("span", {key: c.id, className: "smallcard"}, cardName(c))))
+          ),
+          h("div", null,
+            h("strong", null, "Cartas jugadas del rival"),
+            h("div", null, g.played[1 - me].map(c =>
+              h("span", {key: c.id, className: "smallcard"}, cardName(c))))
+          )
+        ),
+        h("p", null,
+          "Bazas: ",
+          g.tricks.length
+            ? g.tricks.map((winner, i) =>
+                (i + 1) + ": " +
+                (winner === null ? "parda" : winner === me ? "vos" : "rival")
+              ).join(" · ")
+            : "ninguna",
+          " · Valor de la mano: " + g.truco.value)
+      ),
+
+      h("div", {className: "cards"},
+        g.hands[me].map(c => h(Card, {
+          key: c.id,
+          c,
+          disabled: !myTurn || g.played[me].some(x => x.id === c.id),
+          onClick: () => send({type: "play", id: c.id})
+        }))
+      ),
+
+      h("p", {className: "muted"},
+        "Tus tantos de envido: " + envido(g.hands[me]) + "."),
+
+      h("div", {className: "actions"}, controls),
+
+      g.phase === "done" && (mode === "bot" || me === 0) &&
+        button("Siguiente mano", {type: "next"}),
+
+      g.phase === "done" && mode === "online" && me === 1 &&
+        h("p", {className: "muted"},
+          "El creador puede iniciar la siguiente mano."),
+
+      g.phase === "finished" && h("p", null,
+        "Para otra partida, usá Nueva partida contra bot o creá otra sala.")
+    ),
+
+    h("section", {className: "panel"},
+      h("h2", null, "Lo que se cantó"),
+      h("ol", {className: "log"},
+        g.log.map((event, i) => h("li", {key: i},
+          window.TrucoUI
+            ? window.TrucoUI.formatEvent(event)
+            : typeof event === "string" ? event : JSON.stringify(event)
+        ))
+      )
+    ),
+
+    h("footer", {className: "panel"},
+      h("p", {className: "muted"},
+        "Prototipo casual. No incluye ranking, apuestas, cuentas visibles ni protección contra trampas. Necesita internet para cargar las bibliotecas y para el multijugador."),
+
+      h("button", {onClick: () => {
+        try {
+          const result = runTests();
+          setMessage(window.TrucoUI &&
+            window.TrucoUI.language === "en"
+              ? "16 basic tests passed."
+              : result);
+          setError("");
+        } catch (e) {
+          setError("Prueba fallida: " + e.message);
+        }
+      }}, "Ejecutar pruebas básicas")
+    )
+  );
+}
+
+/* visual-i18n.js adds the illustrations, bilingual guide and language
+   selector, then renders the App. Do not render App again here. */
+</script>
+
+<script src="./visual-i18n.js"></script>
+</body>
+</html>
