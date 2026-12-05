@@ -622,16 +622,59 @@ function App(){
     return ()=>clearTimeout(timer);
   },[trickKey]);
 
-  const last=g.log[g.log.length-1];
-  const answerKey=identityKey+":"+g.hand+":"+g.log.length;
-  useEffect(()=>{
-    if(seenAnswer.current===answerKey)return;
-    seenAnswer.current=answerKey;
-    if(!last||typeof last==="string"||last.type!=="answer"||last.p===me)return;
-    setToast(last.yes?"accepted":"declined");
-    const timer=setTimeout(()=>setToast(null),1600);
-    return ()=>clearTimeout(timer);
-  },[answerKey]);
+const answerKey=identityKey+":"+g.hand+":"+g.log.length;
+
+useEffect(()=>{
+  // Find the most recent response, even if scores and points follow it.
+  let index=-1;
+  for(let i=g.log.length-1;i>=0;i--){
+    const e=g.log[i];
+    if(e && typeof e==="object" && e.type==="answer"){
+      index=i;
+      break;
+    }
+  }
+  if(index<0)return;
+
+  const response=g.log[index];
+  const responseId=identityKey+":"+g.hand+":"+index;
+
+  if(seenAnswer.current===responseId)return;
+  seenAnswer.current=responseId;
+
+  // Only notify about the opponent's response to your bid.
+  if(response.p===me)return;
+
+  let values=null;
+  let winner=null;
+
+  if(response.yes && response.label==="Envido"){
+    const scoreEvent=g.log.slice(index+1).find(e=>
+      e && typeof e==="object" && e.type==="envido"
+    );
+
+    if(scoreEvent){
+      values=scoreEvent.values;
+      winner=values[0]===values[1]
+        ? g.mano
+        : values[0]>values[1]?0:1;
+    }
+  }
+
+  setToast({
+    yes:response.yes,
+    label:response.label,
+    values,
+    winner
+  });
+},[answerKey,me]);
+
+// A separate timer prevents later history updates from cancelling expiry.
+useEffect(()=>{
+  if(!toast)return;
+  const timer=setTimeout(()=>setToast(null),4500);
+  return ()=>clearTimeout(timer);
+},[toast]);
 
   useEffect(()=>{setToast(null);},[identityKey,g.hand]);
 
@@ -897,7 +940,54 @@ function App(){
           g.phase==="done"&&mode==="online"&&me===1&&h("span",{className:"status"},t.hostNext),
           g.phase==="finished"&&h("span",{className:"status"},t.restart)
         ),
-        toast&&!q&&!holding&&h("div",{className:"toast",role:"status"},t[toast]),
+toast&&!q&&!holding&&h("div",{
+  className:"toast",
+  role:"status",
+  "aria-live":"polite",
+  style:{maxWidth:"90%",width:360}
+},
+  h("div",{
+    style:{
+      fontSize:"1.15rem",
+      color:toast.yes?"#244c38":"#992627"
+    }
+  },`${toast.yes?t.accepted:t.declined}: ${toast.label}`),
+
+  toast.values&&h(React.Fragment,null,
+    h("div",{
+      style:{
+        display:"flex",
+        justifyContent:"space-around",
+        gap:20,
+        marginTop:14
+      }
+    },
+      h("div",null,
+        h("div",null,t.you),
+        h("strong",{style:{fontSize:"2rem"}},toast.values[me])
+      ),
+      h("div",null,
+        h("div",null,t.opponent),
+        h("strong",{style:{fontSize:"2rem"}},toast.values[1-me])
+      )
+    ),
+    h("div",{
+      style:{
+        marginTop:12,
+        color:toast.winner===me?"#244c38":"#992627"
+      }
+    },lang==="es"
+      ? toast.winner===me?"¡Ganaste el envido!":"El rival ganó el envido."
+      : toast.winner===me?"You won the envido!":"Opponent won the envido."
+    ),
+    toast.values[0]===toast.values[1]&&h("div",{
+      style:{fontSize:".85rem",marginTop:6}
+    },lang==="es"
+      ? "Empate de tantos: gana el mano."
+      : "Tied scores: the mano wins."
+    )
+  )
+),
         bidPopup()
       ),
       history()
