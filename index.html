@@ -91,7 +91,10 @@ select.hard{border:2px solid #b2383d;background:#ffe6e1}
   transition:opacity 200ms ease,box-shadow 200ms ease,transform 180ms ease;
 }
 .card svg{width:100%;height:100%;display:block}
-button.card:hover:enabled{transform:translateY(-12px) rotate(-3deg)}
+button.card:hover:enabled {
+  transform: translateY(-12px) rotate(-3deg) scale(1.12);
+  z-index: 2;
+}
 button.card:disabled{opacity:1}
 .card.used{opacity:.42!important}
 .card.premium{
