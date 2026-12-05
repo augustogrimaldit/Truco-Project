@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Truco entre amigos</title>
+<title>Truco with friends</title>
 <script src="https://unpkg.com/react@18.3.1/umd/react.production.min.js"></script>
 <script src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.production.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
@@ -17,14 +17,16 @@ body{margin:0;background:radial-gradient(ellipse at top,#315443,#10271f)}
 main{max-width:1220px;margin:auto;padding:20px}
 h1,h2,h3,p{margin-top:0}
 h1{font-size:clamp(1.6rem,4vw,2.3rem);margin-bottom:4px}
-h2{font-size:1.25rem}
+h2{font-size:1.3rem}
 p{line-height:1.5}
 button,input,select{font:inherit}
 button{
   border:1px solid #344c3d;border-radius:9px;padding:11px 15px;
-  background:#244c38;color:#fff;cursor:pointer;font-weight:650;
+  background:#244c38;color:white;cursor:pointer;font-weight:700;
+  transition:transform 180ms ease,box-shadow 180ms ease;
 }
-button:hover:enabled{filter:brightness(1.12)}
+button:hover:enabled{box-shadow:0 5px 12px #0003;transform:translateY(-2px)}
+button:active:enabled{transform:translateY(1px)}
 button:disabled{opacity:.5;cursor:default}
 button:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visible{
   outline:3px solid #c88600;outline-offset:4px;
@@ -48,50 +50,70 @@ label{display:grid;gap:5px;font-size:.9rem;font-weight:650}
 .notice{background:#fff2c9;border:1px solid #b78d2e}
 .scorebar{display:grid;grid-template-columns:1fr auto 1fr;gap:16px;align-items:center}
 .score{text-align:center}
-.score strong{font-size:2.4rem;display:block;line-height:1.1}
-.score span{font-weight:750;font-size:.9rem}
-.score.opponent strong{color:#98282a}
+.score>strong{font-size:2.4rem;display:block;line-height:1.15;margin-top:8px}
+.score>span{font-weight:750}
+.score.opponent>strong{color:#98282a}
 .handinfo{text-align:center;font-size:.9rem}
-.badge{display:inline-block;border-radius:7px;padding:5px 9px;background:#e7dfcc;font-weight:700}
+.badge{
+  display:inline-block;border-radius:7px;padding:5px 9px;
+  background:#e7dfcc;font-weight:700;
+}
 .badge.turn{background:#edc15d;color:#33250e}
+.botbadge{
+  display:inline-flex;align-items:center;border-radius:999px;
+  padding:6px 12px;font-size:.88rem;font-weight:800;
+  border:2px solid;line-height:1.25;
+}
+.botbadge.easy{background:#d9f0df;color:#174e2b;border-color:#38834b}
+.botbadge.medium{background:#ffe5a0;color:#654000;border-color:#aa7300}
+.botbadge.hard{background:#ffe0dc;color:#8b2025;border-color:#b2383d}
+select.easy{border:2px solid #38834b;background:#e5f4e8}
+select.medium{border:2px solid #aa7300;background:#fff0c6}
+select.hard{border:2px solid #b2383d;background:#ffe6e1}
 .layout{display:grid;grid-template-columns:minmax(0,1fr) 285px;gap:16px}
 .felt{
-  position:relative;min-height:590px;border:7px solid #755435;border-radius:24px;
-  padding:18px;
+  position:relative;min-height:590px;border:7px solid #755435;
+  border-radius:24px;padding:18px;
   background:
     repeating-radial-gradient(circle at 20% 20%,#ffffff04 0,#ffffff04 1px,transparent 1px,transparent 4px),
     radial-gradient(ellipse,#31744c,#18412d);
   box-shadow:inset 0 0 45px #0005,0 8px 22px #0003;
 }
-.feltlabel{color:#fff8e7;text-align:center;font-size:.85rem;font-weight:700;margin:0 0 10px}
+.feltlabel{
+  color:#fff8e7;text-align:center;font-size:.9rem;
+  font-weight:700;margin:0 0 10px;
+}
 .cards{display:flex;gap:12px;justify-content:center;align-items:center;flex-wrap:wrap}
 .card{
   width:92px;height:138px;padding:0;border:0;border-radius:11px;
-  background:transparent;display:inline-block;flex-shrink:0;overflow:hidden;
-  box-shadow:0 5px 10px #0005;position:relative;
-  transition:transform .15s ease,box-shadow .15s ease;
+  background:transparent;display:inline-block;flex-shrink:0;
+  overflow:hidden;box-shadow:0 5px 10px #0005;position:relative;
+  transition:opacity 200ms ease,box-shadow 200ms ease,transform 180ms ease;
 }
 .card svg{width:100%;height:100%;display:block}
-button.card:hover:enabled{transform:translateY(-7px);filter:none}
+button.card:hover:enabled{transform:translateY(-12px) rotate(-3deg)}
 button.card:disabled{opacity:1}
-.card.used{opacity:.46!important}
+.card.used{opacity:.42!important}
 .card.premium{
-  box-shadow:0 0 0 2px #f5c451,0 0 16px 4px #ffd35b99,0 5px 12px #0005;
+  box-shadow:0 0 0 2px #f5c451,0 0 18px 5px #ffd35b99,0 5px 12px #0005;
 }
 .card.small{width:58px;height:87px;border-radius:7px}
 .card.medium{width:70px;height:105px}
-.card.entry{animation:deal .28s ease-out}
-.stage{min-height:225px;margin:16px 0;display:grid;align-content:center;justify-items:center;gap:12px}
-.stage .pair{display:grid;grid-template-columns:1fr auto 1fr;gap:22px;align-items:center}
-.stage .pair>div{display:grid;justify-items:center;gap:8px}
+.stage{
+  min-height:225px;margin:16px 0;
+  display:grid;align-content:center;justify-items:center;gap:12px;
+}
+.pair{display:grid;grid-template-columns:1fr auto 1fr;gap:22px;align-items:center}
+.pair>div{display:grid;justify-items:center;gap:8px}
 .slot{
-  width:92px;height:138px;border:2px dashed #b5d1b380;border-radius:11px;
-  display:grid;place-items:center;color:#fff7df;font-size:.85rem;
+  width:92px;height:138px;border:2px dashed #b5d1b380;
+  border-radius:11px;display:grid;place-items:center;
+  color:#fff7df;font-size:.85rem;
 }
 .vs{color:#f2dfac;font-weight:800}
 .status{
-  text-align:center;background:#fff1d1;color:#242016;border-radius:9px;
-  padding:9px 15px;font-weight:750;max-width:95%;
+  text-align:center;background:#fff1d1;color:#242016;
+  border-radius:9px;padding:9px 15px;font-weight:750;max-width:95%;
 }
 .status.result{background:#e6bd5b}
 .actions{display:flex;justify-content:center;flex-wrap:wrap;gap:8px;margin-top:14px}
@@ -101,24 +123,22 @@ button.card:disabled{opacity:1}
 .historypair{display:flex;align-items:center;justify-content:center;gap:13px;margin:9px 0}
 .historyresult{text-align:center;font-weight:750;font-size:.9rem}
 .historylabels{display:flex;justify-content:space-around;font-size:.8rem;color:#5e584e}
-.bidoverlay{
-  position:absolute;inset:0;z-index:10;display:flex;align-items:center;justify-content:center;
-  padding:15px;background:#0a1a13a8;border-radius:16px;
+.modaloverlay{
+  position:fixed;inset:0;z-index:2000;background:#091a13bf;
+  display:grid;place-items:center;padding:20px;
 }
-.bidpanel{
-  background:#fff6e5;border:3px solid #a43130;border-radius:18px;
-  box-shadow:0 18px 55px #0007;padding:25px;max-width:480px;width:100%;text-align:center;
-  animation:popup .18s ease-out;
+.modalpanel{
+  width:min(520px,100%);max-height:90vh;overflow:auto;
+  background:#fff5df;border:3px solid #d0a23b;border-radius:20px;
+  padding:25px;text-align:center;box-shadow:0 25px 70px #0008;
 }
-.bidpanel h2{font-size:2.2rem;color:#992627;margin:8px 0}
-.bidpanel .actions{margin-top:20px}
-.bidpanel .muted{margin-bottom:0}
-.toast{
-  position:absolute;left:50%;top:38%;transform:translateX(-50%);
-  background:#fff5d8;color:#292215;border:2px solid #c39935;border-radius:10px;
-  padding:12px 20px;z-index:8;font-weight:750;box-shadow:0 8px 20px #0004;
-  text-align:center;pointer-events:none;
-}
+.modalpanel.bid{border-color:#a43130}
+.modalpanel.bid h2{font-size:2.1rem;color:#992627;margin:12px 0}
+.modalpanel .muted{margin-bottom:10px}
+.resultnumbers{display:flex;justify-content:space-around;gap:20px;margin:20px 0}
+.resultnumbers strong{display:block;font-size:2.8rem}
+.wintext{color:#245a33;font-weight:800;font-size:1.2rem}
+.losstext{color:#992627;font-weight:800;font-size:1.2rem}
 .recapgrid{display:grid;grid-template-columns:1fr 1fr;gap:20px}
 .recapgrid h3{text-align:center}
 details{margin:12px 0}
@@ -128,18 +148,27 @@ summary{cursor:pointer;font-weight:750}
 .log li{padding:4px}
 footer{color:#ebe4d4;padding:10px 3px;font-size:.85rem}
 .roomcode{font-size:1.35rem;letter-spacing:.12em;color:#852528}
-@keyframes deal{from{opacity:0;transform:translateY(-10px)}to{opacity:1;transform:translateY(0)}}
-@keyframes popup{from{opacity:0;transform:scale(.96)}to{opacity:1;transform:scale(1)}}
-@media(max-width:850px){.layout{grid-template-columns:1fr}.sidebar{order:2}.felt{min-height:570px}}
+.motion-clone{
+  position:fixed!important;margin:0!important;
+  pointer-events:none!important;z-index:1500!important;
+  transform-origin:top left!important;transition:none!important;
+  animation:none!important;opacity:1!important;
+}
+@media(max-width:850px){
+  .layout{grid-template-columns:1fr}.felt{min-height:570px}
+}
 @media(max-width:520px){
   main{padding:10px}.panel{padding:13px}.felt{padding:12px;border-width:5px}
   .card{width:79px;height:119px}.slot{width:79px;height:119px}
-  .cards{gap:9px}.scorebar{gap:8px}.score strong{font-size:2rem}
-  .stage .pair{gap:12px}.bidpanel{padding:18px}.bidpanel h2{font-size:1.8rem}
+  .cards{gap:9px}.scorebar{gap:8px}.score>strong{font-size:2rem}
+  .pair{gap:12px}.modalpanel{padding:18px}
+  .modalpanel.bid h2{font-size:1.8rem}
   .recapgrid{grid-template-columns:1fr}.felt{min-height:535px}
+  .botbadge{font-size:.8rem;padding:5px 8px}
 }
 @media(prefers-reduced-motion:reduce){
   *,*::before,*::after{animation:none!important;transition:none!important}
+  button:hover:enabled{transform:none!important}
 }
 </style>
 </head>
@@ -153,15 +182,16 @@ footer{color:#ebe4d4;padding:10px 3px;font-size:.85rem}
 <script>
 window.addEventListener("error",e=>{
   const el=document.getElementById("startup");
-  if(el) el.textContent="Startup error / Error al iniciar: "+
-    (e.message||"A library could not load. Check your internet connection.");
+  if(el)el.textContent="Startup error / Error al iniciar: "+
+    (e.message||"Check your internet connection / Revisá tu conexión.");
 },true);
 </script>
 <script>
 "use strict";
 
-/* COPY YOUR EXISTING PUBLIC SUPABASE SETTINGS HERE.
-   Leave the placeholders for bot-only play.
+/* MULTIPLAYER CONFIGURATION
+   Paste your project's URL and browser-safe publishable/anon key.
+   Leave placeholders to play bots only.
    NEVER use a secret or service-role key. */
 const SUPABASE_URL="YOUR_SUPABASE_URL";
 const SUPABASE_PUBLIC_KEY="YOUR_SUPABASE_PUBLIC_KEY";
@@ -177,7 +207,8 @@ en:{
   difficulty:"Bot difficulty",easy:"Easy",medium:"Medium",hard:"Hard",
   newBot:"New bot game",create:"Create room",join:"Join",recover:"Recover room",
   code:"Room code",room:"Room",you:"You",opponent:"Opponent",player:"Player",
-  waiting:"Waiting for your friend…",botOnly:"Bot games are ready. Configure Supabase to enable multiplayer.",
+  waiting:"Waiting for your friend…",
+  botOnly:"Bot games are ready. Configure Supabase to enable multiplayer.",
   roomHelp:"Share the code. Join from another browser or device.",
   hand:"Hand",lead:"You are mano",otherLead:"Opponent is mano",value:"Hand value",
   yourTurn:"Your turn — play a card or make a bid.",theirTurn:"Opponent’s turn…",
@@ -192,11 +223,12 @@ en:{
   restart:"Start a new bot game or create another room to play again.",
   accept:"Accept",decline:"Decline",fold:"Fold",raised:"Opponent calls",
   yourBid:"You called",accepted:"Opponent accepted",declined:"Opponent declined",
+  youAccepted:"You accepted",youDeclined:"You declined",
   bidValue:"If accepted, the hand is worth",points:"points",
   envidoHint:"Envido compares your original three-card scores. Ties go to the mano.",
   faltaHint:"Falta envido uses the selected malas/buenas scoring rule.",
   previous:"Declining awards the previous accepted hand value.",
-  pending:"Pending bid",opponentRespond:"Your opponent is deciding.",
+  opponentRespond:"Your opponent is deciding.",
   events:"Game history",test:"Run rule checks",passed:"Rule checks passed.",
   confirm:"Leave the current game and start another?",
   casual:"Casual prototype: shared hands are not cheat-protected. No money wagering.",
@@ -205,7 +237,14 @@ en:{
   waitFriend:"Wait for your friend to join.",hostOnly:"Only the creator starts the next hand.",
   swords:"swords",clubs:"clubs",coins:"coins",cups:"cups",hidden:"Hidden card",
   bidFirst:"You may bid envido before responding to this truco.",
-  notice:"A new game leaves the current room view. Rooms are not deleted automatically."
+  notice:"A new game leaves the current room view. Rooms are not deleted automatically.",
+  rabbit:"Rabbit hunt · Reveal bot cards",rabbitTitle:"The bot’s original hand",
+  rabbitHelp:"The hand is over. Revealing these cards does not change the score.",
+  close:"Close",continue:"Continue",wonEnvido:"You won the envido!",
+  lostEnvido:"Opponent won the envido.",tiedEnvido:"Tied scores: the mano wins.",
+  motion:"Motion",fullMotion:"Full animations",lessMotion:"Reduced motion",
+  deviceReduced:"Your device requests reduced motion.",
+  reveal:"Reveal original hands",hide:"Hide original hands"
 },
 es:{
   title:"Truco entre amigos",subtitle:"Argentino · 1 contra 1 · 30 puntos · sin flor",
@@ -213,7 +252,8 @@ es:{
   difficulty:"Dificultad del bot",easy:"Fácil",medium:"Medio",hard:"Difícil",
   newBot:"Nueva partida con bot",create:"Crear sala",join:"Entrar",recover:"Recuperar sala",
   code:"Código de sala",room:"Sala",you:"Vos",opponent:"Rival",player:"Jugador",
-  waiting:"Esperando a tu amigo…",botOnly:"Los bots están disponibles. Configurá Supabase para jugar con amigos.",
+  waiting:"Esperando a tu amigo…",
+  botOnly:"Los bots están disponibles. Configurá Supabase para jugar con amigos.",
   roomHelp:"Compartí el código. Entrá desde otro navegador o dispositivo.",
   hand:"Mano",lead:"Sos mano",otherLead:"Rival es mano",value:"Valor de la mano",
   yourTurn:"Tu turno: jugá una carta o cantá.",theirTurn:"Turno del rival…",
@@ -228,11 +268,12 @@ es:{
   restart:"Iniciá una partida con bot o creá otra sala para volver a jugar.",
   accept:"Quiero",decline:"No quiero",fold:"Ir al mazo",raised:"El rival canta",
   yourBid:"Cantaste",accepted:"El rival quiso",declined:"El rival no quiso",
+  youAccepted:"Quisiste",youDeclined:"No quisiste",
   bidValue:"Si se acepta, la mano vale",points:"puntos",
-  envidoHint:"El envido compara los tantos de las tres cartas originales. En empate gana el mano.",
+  envidoHint:"El envido compara los tantos originales. En empate gana el mano.",
   faltaHint:"La falta envido usa la variante de malas/buenas elegida.",
   previous:"Si no querés, se concede el valor anterior de la mano.",
-  pending:"Canto pendiente",opponentRespond:"El rival está decidiendo.",
+  opponentRespond:"El rival está decidiendo.",
   events:"Historial de la partida",test:"Comprobar reglas",passed:"Pruebas de reglas aprobadas.",
   confirm:"¿Abandonar la partida actual e iniciar otra?",
   casual:"Prototipo casual: las manos compartidas no están protegidas contra trampas. Sin apuestas de dinero.",
@@ -241,8 +282,16 @@ es:{
   waitFriend:"Esperá a que entre tu amigo.",hostOnly:"Solo el creador inicia la siguiente mano.",
   swords:"espada",clubs:"basto",coins:"oro",cups:"copa",hidden:"Carta oculta",
   bidFirst:"Podés cantar envido antes de responder a este truco.",
-  notice:"Una partida nueva abandona la vista de la sala actual. Las salas no se borran automáticamente."
+  notice:"Una partida nueva abandona la vista de la sala actual. Las salas no se borran automáticamente.",
+  rabbit:"Ver cartas del rival",rabbitTitle:"Las cartas originales del bot",
+  rabbitHelp:"La mano terminó. Ver estas cartas no modifica los puntos.",
+  close:"Cerrar",continue:"Continuar",wonEnvido:"¡Ganaste el envido!",
+  lostEnvido:"El rival ganó el envido.",tiedEnvido:"Empate de tantos: gana el mano.",
+  motion:"Movimiento",fullMotion:"Animaciones completas",lessMotion:"Movimiento reducido",
+  deviceReduced:"Tu dispositivo solicita movimiento reducido.",
+  reveal:"Ver manos originales",hide:"Ocultar manos originales"
 }};
+
 const SUITS=["espada","basto","oro","copa"];
 const NUMS=[1,2,3,4,5,6,7,10,11,12];
 const suitKey={espada:"swords",basto:"clubs",oro:"coins",copa:"cups"};
@@ -262,7 +311,8 @@ function envido(cards){
   const v=c=>c.n>=10?0:c.n;
   let best=Math.max(...cards.map(v));
   for(let i=0;i<cards.length;i++)for(let j=i+1;j<cards.length;j++)
-    if(cards[i].s===cards[j].s)best=Math.max(best,20+v(cards[i])+v(cards[j]));
+    if(cards[i].s===cards[j].s)
+      best=Math.max(best,20+v(cards[i])+v(cards[j]));
   return best;
 }
 function shuffle(cards){
@@ -289,7 +339,9 @@ function deal(g){
   event(g,"new",{p:g.mano});
   return g;
 }
-function newGame(){return deal({points:[0,0],mano:0,hand:1,stats:{shown:0,bluffs:0}});}
+function newGame(){
+  return deal({points:[0,0],mano:0,hand:1,stats:{shown:0,bluffs:0}});
+}
 function handWinner(tricks,mano){
   if(tricks.length<2)return undefined;
   const [a,b,c]=tricks;
@@ -321,11 +373,15 @@ function envidoOptions(q){
   const chain=q&&q.kind==="envido"?q.chain:[];
   if(chain.includes("falta"))return [];
   const out=[];
-  if(!chain.includes("real")&&chain.filter(x=>x==="envido").length<2)out.push("envido");
+  if(!chain.includes("real")&&chain.filter(x=>x==="envido").length<2)
+    out.push("envido");
   if(!chain.includes("real"))out.push("real");
-  out.push("falta");return out;
+  out.push("falta");
+  return out;
 }
-const envidoTotal=chain=>chain.reduce((n,b)=>n+(b==="envido"?2:b==="real"?3:0),0);
+const envidoTotal=chain=>chain.reduce(
+  (n,b)=>n+(b==="envido"?2:b==="real"?3:0),0
+);
 function canTruco(g,p){
   return g.phase==="playing"&&!g.pending&&g.turn===p&&g.truco.value<4&&
     (g.truco.raiser===null||g.truco.raiser===p);
@@ -334,21 +390,26 @@ function act(state,p,a){
   const g=copy(state),q=g.pending;
   if(a.type==="next"){
     if(g.phase!=="done")throw Error("The hand has not ended / La mano no terminó.");
-    g.mano=1-g.mano;g.hand++;return deal(g);
+    g.mano=1-g.mano;g.hand++;
+    return deal(g);
   }
   if(g.phase!=="playing")throw Error("The hand has ended / La mano terminó.");
   if(a.type==="envido"){
     if(q&&q.kind==="envido"){
       if(q.target!==p)throw Error("Wait for your turn / Esperá tu turno.");
-    }else if(!canEnvido(g,p))throw Error("Envido is not available / No se puede cantar envido.");
-    if(!envidoOptions(q).includes(a.bid))throw Error("Invalid bid / Canto inválido.");
+    }else if(!canEnvido(g,p)){
+      throw Error("Envido is not available / No se puede cantar envido.");
+    }
+    if(!envidoOptions(q).includes(a.bid))
+      throw Error("Invalid bid / Canto inválido.");
     g.pending={
       kind:"envido",from:p,target:1-p,
       chain:q&&q.kind==="envido"?q.chain.concat(a.bid):[a.bid],
       decline:q&&q.kind==="envido"?envidoTotal(q.chain):1,
       resume:q&&q.kind==="envido"?q.resume:q
     };
-    event(g,"bid",{p,label:bidNames[a.bid]});return g;
+    event(g,"bid",{p,label:bidNames[a.bid]});
+    return g;
   }
   if(a.type==="answer"){
     if(!q||q.target!==p)throw Error("Not your response / No te toca responder.");
@@ -359,7 +420,9 @@ function act(state,p,a){
       return g;
     }
     let w,n;
-    event(g,"answer",{p,yes:a.yes,label:"Envido"});
+    event(g,"answer",{
+      p,yes:a.yes,label:q.chain.map(b=>bidNames[b]).join(" + "),kind:"envido"
+    });
     if(a.yes){
       const v=g.hands.map(envido);
       w=v[0]===v[1]?g.mano:v[0]>v[1]?0:1;
@@ -369,7 +432,8 @@ function act(state,p,a){
     g.points[w]+=n;g.envidoDone=true;g.pending=q.resume;
     event(g,"points",{p:w,n,reason:"envido"});
     if(g.points[w]>=30){
-      g.phase="finished";g.winner=w;g.pending=null;event(g,"game",{p:w});
+      g.phase="finished";g.winner=w;g.pending=null;
+      event(g,"game",{p:w});
     }
     return g;
   }
@@ -380,17 +444,22 @@ function act(state,p,a){
       g.truco.value=q.level;
       g.pending={kind:"truco",from:p,target:1-p,level:q.level+1};
     }else{
-      if(!canTruco(g,p))throw Error("Truco is not available / No se puede cantar truco.");
+      if(!canTruco(g,p))
+        throw Error("Truco is not available / No se puede cantar truco.");
       g.pending={kind:"truco",from:p,target:1-p,level:g.truco.value+1};
     }
-    g.bidBy[p]=true;event(g,"bid",{p,label:trucoName(g.pending.level)});return g;
+    g.bidBy[p]=true;
+    event(g,"bid",{p,label:trucoName(g.pending.level)});
+    return g;
   }
   if(q||g.turn!==p)throw Error("Wait for your turn / Esperá tu turno.");
   if(a.type==="fold"){finish(g,1-p,g.truco.value,"fold");return g;}
   if(a.type!=="play")throw Error("Invalid action / Acción inválida.");
   const c=g.hands[p].find(x=>x.id===a.id);
-  if(!c||g.played[p].some(x=>x.id===c.id))throw Error("Invalid card / Carta inválida.");
-  g.played[p].push(c);g.table[p]=c;event(g,"card",{p,c});
+  if(!c||g.played[p].some(x=>x.id===c.id))
+    throw Error("Invalid card / Carta inválida.");
+  g.played[p].push(c);g.table[p]=c;
+  event(g,"card",{p,c});
   if(!g.table[1-p]){g.turn=1-p;return g;}
   const aRank=rank(g.table[0]),bRank=rank(g.table[1]);
   const w=aRank===bRank?null:aRank>bRank?0:1;
@@ -401,8 +470,10 @@ function act(state,p,a){
   return g;
 }
 
-/* AI: no access to the opponent's hidden cards for decisions. */
-const available=(g,p)=>g.hands[p].filter(c=>!g.played[p].some(x=>x.id===c.id));
+/* Bot decisions use their own hand and public opponent cards only. */
+const available=(g,p)=>g.hands[p].filter(
+  c=>!g.played[p].some(x=>x.id===c.id)
+);
 function unseen(g,p){
   const ids=new Set(g.hands[p].concat(g.played[1-p]).map(c=>c.id));
   return makeDeck().filter(c=>!ids.has(c.id));
@@ -418,7 +489,8 @@ function evProbability(g,p){
 }
 function botAction(g,p,d){
   const q=g.pending,s=strength(g.hands[p]),ev=envido(g.hands[p]);
-  const bluffRate=(g.stats.bluffs+1)/(g.stats.shown+4),r=()=>Math.random();
+  const bluffRate=(g.stats.bluffs+1)/(g.stats.shown+4);
+  const r=()=>Math.random();
   if(q&&q.target!==p)return null;
   if(q&&q.kind==="envido"){
     if(d==="easy")return {type:"answer",yes:r()<.6};
@@ -426,24 +498,34 @@ function botAction(g,p,d){
     if(ev>=31&&options.length&&r()<(d==="hard"?.6:.3))
       return {type:"envido",bid:options.includes("real")?"real":"falta"};
     const prob=d==="hard"?evProbability(g,p):ev>=27?.8:ev>=23?.5:.2;
-    const offered=q.chain.includes("falta")?Math.max(falta(g,p),falta(g,1-p)):envidoTotal(q.chain);
-    return {type:"answer",yes:prob>Math.max(.18,(offered-q.decline)/(2*offered))};
+    const offered=q.chain.includes("falta")
+      ?Math.max(falta(g,p),falta(g,1-p)):envidoTotal(q.chain);
+    return {
+      type:"answer",
+      yes:prob>Math.max(.18,(offered-q.decline)/(2*offered))
+    };
   }
   if(q&&q.kind==="truco"){
-    if(canEnvido(g,p)&&ev>=27&&d!=="easy")return {type:"envido",bid:ev>=31?"real":"envido"};
+    if(canEnvido(g,p)&&ev>=27&&d!=="easy")
+      return {type:"envido",bid:ev>=31?"real":"envido"};
     if(d==="easy")return {type:"answer",yes:r()<.65};
-    let belief=s+(g.tricks.includes(p)?.12:0)-(g.tricks.includes(1-p)?.12:0);
+    let belief=s+(g.tricks.includes(p)?.12:0)-
+      (g.tricks.includes(1-p)?.12:0);
     if(d==="hard")belief+=(bluffRate-.25)*.35;
     if(q.level<4&&belief>.78&&r()<.5)return {type:"truco"};
     return {type:"answer",yes:belief>(d==="hard"?.40:.49)};
   }
   if(g.turn!==p)return null;
-  if(canEnvido(g,p)&&(ev>=(d==="easy"?29:26)||r()<(d==="easy"?.06:d==="medium"?.12:.18)))
-    return {type:"envido",bid:ev>=31&&d!=="easy"?"real":"envido"};
-  if(canTruco(g,p)&&(s>.72||r()<(d==="easy"?.05:d==="medium"?.12:.12+.16*(1-bluffRate))))
-    return {type:"truco"};
+  if(canEnvido(g,p)&&(
+    ev>=(d==="easy"?29:26)||
+    r()<(d==="easy"?.06:d==="medium"?.12:.18)
+  ))return {type:"envido",bid:ev>=31&&d!=="easy"?"real":"envido"};
+  if(canTruco(g,p)&&(
+    s>.72||r()<(d==="easy"?.05:d==="medium"?.12:.12+.16*(1-bluffRate))
+  ))return {type:"truco"};
   const cards=available(g,p).sort((a,b)=>rank(a)-rank(b));
-  if(d==="easy")return {type:"play",id:cards[Math.floor(r()*cards.length)].id};
+  if(d==="easy")
+    return {type:"play",id:cards[Math.floor(r()*cards.length)].id};
   let chosen,opp=g.table[1-p];
   if(opp){
     chosen=cards.find(c=>rank(c)>rank(opp))||
@@ -451,13 +533,15 @@ function botAction(g,p,d){
   }else if(d==="medium")chosen=cards[cards.length-1];
   else{
     const pool=unseen(g,p);
-    chosen=cards.find(c=>pool.filter(x=>rank(x)<rank(c)).length/pool.length>=.65)||cards[cards.length-1];
+    chosen=cards.find(c=>
+      pool.filter(x=>rank(x)<rank(c)).length/pool.length>=.65
+    )||cards[cards.length-1];
     if(g.tricks[0]===p&&cards.length>1)chosen=cards[0];
   }
   return {type:"play",id:chosen.id};
 }
 
-/* Embedded original SVG suit and face-card artwork. */
+/* Original SVG illustrations, embedded directly in this file. */
 function suitArt(s){
   if(s==="espada")return [
     h("path",{key:1,d:"M0 -21 L5 -10 L3 9 L-3 9 L-5 -10 Z",fill:"#c9dbe2",stroke:"#31556b",strokeWidth:1.3}),
@@ -483,7 +567,9 @@ function suitArt(s){
   ];
 }
 function faceArt(n,s){
-  const color={espada:"#315b81",basto:"#497640",oro:"#ad7d2c",copa:"#a74435"}[s];
+  const color={
+    espada:"#315b81",basto:"#497640",oro:"#ad7d2c",copa:"#a74435"
+  }[s];
   const art=[
     h("path",{key:1,d:"M31 95 Q35 65 50 65 Q65 65 69 95 Z",fill:color,stroke:"#554231"}),
     h("circle",{key:2,cx:50,cy:55,r:10,fill:"#e3b88c",stroke:"#79593c"}),
@@ -492,12 +578,18 @@ function faceArt(n,s){
     h("circle",{key:5,cx:53,cy:55,r:1,fill:"#493729"}),
     h("path",{key:6,d:"M35 80 L65 80",stroke:"#e7c36a",strokeWidth:4})
   ];
-  if(n===12)art.push(h("path",{key:7,d:"M39 45 L37 33 L44 38 L50 30 L56 38 L63 33 L61 45 Z",fill:"#e5b647",stroke:"#8e652d"}));
+  if(n===12)art.push(h("path",{
+    key:7,d:"M39 45 L37 33 L44 38 L50 30 L56 38 L63 33 L61 45 Z",
+    fill:"#e5b647",stroke:"#8e652d"
+  }));
   else if(n===11)art.push(
     h("path",{key:7,d:"M20 104 L24 87 L35 81 L34 70 L42 75 L46 87 L38 102 Z",fill:"#d5c5a2",stroke:"#6c5c43"}),
     h("circle",{key:8,cx:36,cy:79,r:1.3,fill:"#3f3428"})
   );
-  else art.push(h("path",{key:7,d:"M38 47 L42 37 L56 37 L62 47 Z",fill:"#dcb35b",stroke:"#806039"}));
+  else art.push(h("path",{
+    key:7,d:"M38 47 L42 37 L56 37 L62 47 Z",
+    fill:"#dcb35b",stroke:"#806039"
+  }));
   art.push(h("g",{key:9,transform:"translate(76 107) scale(.5)"},suitArt(s)));
   return art;
 }
@@ -509,70 +601,135 @@ const PIPS={
   7:[[33,39],[67,39],[33,63],[67,63],[50,84],[33,110],[67,110]]
 };
 function cardSVG(c,back){
-  const base=h("rect",{x:1,y:1,width:98,height:148,rx:10,fill:"#fff8e7",stroke:"#d8bc7b",strokeWidth:2});
+  const base=h("rect",{
+    x:1,y:1,width:98,height:148,rx:10,
+    fill:"#fff8e7",stroke:"#d8bc7b",strokeWidth:2
+  });
   if(back)return h("svg",{viewBox:"0 0 100 150","aria-hidden":true},
     base,
     h("rect",{x:7,y:7,width:86,height:136,rx:7,fill:"#224d72"}),
-    Array.from({length:9},(_,i)=>h("path",{key:i,d:`M10 ${15+i*15} L50 ${35+i*10} L90 ${15+i*15}`,fill:"none",stroke:"#6689a4"})),
+    Array.from({length:9},(_,i)=>h("path",{
+      key:i,d:`M10 ${15+i*15} L50 ${35+i*10} L90 ${15+i*15}`,
+      fill:"none",stroke:"#6689a4"
+    })),
     h("circle",{cx:50,cy:75,r:27,fill:"#183b58",stroke:"#e1bc6b",strokeWidth:2}),
     h("text",{x:50,y:80,textAnchor:"middle",fill:"#fff1c8",fontSize:12,fontWeight:800},"TRUCO")
   );
-  const color={espada:"#315b81",basto:"#356c3b",oro:"#a87924",copa:"#aa4336"}[c.s];
+  const color={
+    espada:"#315b81",basto:"#356c3b",oro:"#a87924",copa:"#aa4336"
+  }[c.s];
   const corner=()=>[
     h("text",{key:1,x:12,y:26,fill:color,fontSize:20,fontWeight:800,fontFamily:"Georgia,serif"},c.n),
     h("g",{key:2,transform:"translate(81 19) scale(.31)"},suitArt(c.s))
   ];
   return h("svg",{viewBox:"0 0 100 150","aria-hidden":true},
-    base,h("rect",{x:6,y:6,width:88,height:138,rx:7,fill:"none",stroke:"#eadbb7"}),
+    base,
+    h("rect",{x:6,y:6,width:88,height:138,rx:7,fill:"none",stroke:"#eadbb7"}),
     corner(),
-    c.n<10?PIPS[c.n].map(([x,y],i)=>h("g",{key:i,transform:`translate(${x} ${y}) scale(${c.n===1?1.25:.55})`},suitArt(c.s))):faceArt(c.n,c.s),
+    c.n<10?PIPS[c.n].map(([x,y],i)=>h("g",{
+      key:i,transform:`translate(${x} ${y}) scale(${c.n===1?1.25:.55})`
+    },suitArt(c.s))):faceArt(c.n,c.s),
     h("g",{transform:"rotate(180 50 75)"},corner())
   );
 }
 function Card({c,back,size="",onClick,disabled=false,used=false,t,lang}){
-  const name=back?t.hidden:lang==="es"?`${c.n} de ${c.s}`:`${c.n} of ${t[suitKey[c.s]]}`;
-  const cls="card "+size+(back?"":premium(c)?" premium":"")+(used?" used":"");
-  if(!onClick)return h("div",{className:cls,role:"img","aria-label":name,title:name},cardSVG(c,back));
-  return h("button",{className:cls,onClick,disabled,"aria-label":name,title:name},cardSVG(c,false));
+  const name=back?t.hidden:lang==="es"
+    ?`${c.n} de ${c.s}`:`${c.n} of ${t[suitKey[c.s]]}`;
+  const cls="card "+size+(back?"":premium(c)?" premium":"")+
+    (used?" used":"");
+  const props={
+    className:cls,"aria-label":name,title:name,
+    "data-card-id":back?undefined:c.id,
+    "data-card-back":back?"true":undefined
+  };
+  return onClick
+    ?h("button",{...props,onClick,disabled},cardSVG(c,false))
+    :h("div",{...props,role:"img"},cardSVG(c,back));
 }
+
+/* Keyboard focus stays inside active dialogs. */
+function Modal({children,kind="",onClose,label}){
+  const ref=useRef(null);
+  useEffect(()=>{
+    const previous=document.activeElement;
+    const panel=ref.current;
+    const first=panel.querySelector("button:not(:disabled)");
+    (first||panel).focus();
+    function keys(e){
+      if(e.key==="Escape"&&onClose){e.preventDefault();onClose();return;}
+      if(e.key!=="Tab")return;
+      const items=Array.from(panel.querySelectorAll(
+        'button:not(:disabled),select:not(:disabled),input:not(:disabled),[tabindex="0"]'
+      ));
+      if(!items.length){e.preventDefault();panel.focus();return;}
+      const first=items[0],last=items[items.length-1];
+      if(e.shiftKey&&(document.activeElement===first||document.activeElement===panel)){
+        e.preventDefault();last.focus();
+      }else if(!e.shiftKey&&document.activeElement===last){
+        e.preventDefault();first.focus();
+      }
+    }
+    panel.addEventListener("keydown",keys);
+    return ()=>{
+      panel.removeEventListener("keydown",keys);
+      if(previous&&previous.isConnected)previous.focus();
+    };
+  },[]);
+  return h("div",{className:"modaloverlay"},
+    h("section",{
+      className:"modalpanel "+kind,ref,role:"dialog",
+      "aria-modal":"true","aria-label":label,tabIndex:-1
+    },children)
+  );
+}
+
 function logText(e,t,lang){
-  if(typeof e==="string")return e; // Older room compatibility.
+  if(typeof e==="string")return e;
   const p=e.p===null?"":`${t.player} ${Number(e.p)+1}`;
   const es=lang==="es";
   switch(e.type){
     case "new":return es?`Nueva mano. ${p} es mano.`:`New hand. ${p} leads.`;
     case "bid":return `${p}: ${e.label}.`;
     case "answer":return `${p}: ${e.yes?t.accept:t.decline} (${e.label}).`;
-    case "card":return es?`${p} juega ${e.c.n} de ${e.c.s}.`:`${p} plays ${e.c.n} of ${t[suitKey[e.c.s]]}.`;
-    case "trick":return e.p===null?t.tie:es?`${p} gana la baza.`:`${p} wins the trick.`;
+    case "card":return es
+      ?`${p} juega ${e.c.n} de ${e.c.s}.`
+      :`${p} plays ${e.c.n} of ${t[suitKey[e.c.s]]}.`;
+    case "trick":return e.p===null?t.tie:es
+      ?`${p} gana la baza.`:`${p} wins the trick.`;
     case "envido":return `Envido: ${e.values[0]} — ${e.values[1]}.`;
     case "points":{
-      const reason=({hand:es?"la mano":"the hand",fold:es?"irse al mazo":"a fold",decline:es?"truco no querido":"a declined truco",envido:"envido"})[e.reason]||e.reason;
-      return es?`${p} suma ${e.n} por ${reason}.`:`${p} scores ${e.n} for ${reason}.`;
+      const reason={
+        hand:es?"la mano":"the hand",
+        fold:es?"irse al mazo":"a fold",
+        decline:es?"truco no querido":"a declined truco",
+        envido:"envido"
+      }[e.reason]||e.reason;
+      return es?`${p} suma ${e.n} por ${reason}.`
+        :`${p} scores ${e.n} for ${reason}.`;
     }
     case "game":return es?`${p} ganó la partida.`:`${p} won the game.`;
     default:return e.text||"";
   }
 }
-
 function Guide({t,lang}){
-  const es=lang==="es";
-  const sections=es?[
+  const sections=lang==="es"?[
     ["Cartas y fuerza","Se usan 40 cartas españolas, sin 8 ni 9. Cada jugador recibe tres. De mayor a menor: 1 de espada, 1 de basto, 7 de espada, 7 de oro, todos los 3, todos los 2, los otros 1, 12, 11, 10, los otros 7, 6, 5 y 4. Las cuatro cartas más fuertes tienen un brillo dorado."],
-    ["Bazas y pardas","El mano sale primero. Cada jugador juega una carta; gana la más fuerte. Quien gana sale en la próxima. En esta variante, después de una parda sale el mano. Ganar dos bazas gana la mano. Si la primera es parda, decide la segunda; si la segunda es parda, gana quien ganó la primera. Si cada uno ganó una y la tercera es parda, gana quien ganó la primera. Si todas son pardas, gana el mano."],
-    ["Truco y bluff","La mano vale 1. Truco la lleva a 2; retruco a 3; vale cuatro a 4. Podés querer, no querer o subir. Rechazar concede el valor anterior: 1, 2 o 3. Ir al mazo concede el valor aceptado. Después de aceptar, solo quien aceptó puede proponer la próxima subida, en su turno. También se puede subir al responder. Podés cantar con cartas malas."],
-    ["Envido","Con dos cartas del mismo palo, sumá sus valores y 20. Las figuras valen cero. Con tres del mismo palo, usá las dos mejores. Sin pareja, cuenta el mayor valor individual. 7 y 6 de oro dan 33; 12 y 5 de copa dan 25. Los empates los gana el mano. Podés cantar en la primera baza antes de jugar tu primera carta; el envido puede tener prioridad al responder al truco. Los tantos se calculan automáticamente."],
+    ["Bazas y pardas","El mano sale primero. Gana la carta más fuerte. Quien gana sale en la próxima; en esta variante, después de una parda sale el mano. Ganar dos bazas gana la mano. Si la primera es parda, decide la segunda; si la segunda es parda, gana quien ganó la primera. Si cada uno ganó una y la tercera es parda, gana quien ganó la primera. Si todas son pardas, gana el mano."],
+    ["Truco y bluff","La mano vale 1. Truco la lleva a 2, retruco a 3 y vale cuatro a 4. Podés querer, no querer o subir. Rechazar concede el valor anterior: 1, 2 o 3. Ir al mazo concede el valor aceptado. Después de aceptar, solo quien aceptó puede proponer la próxima subida, en su turno. También se puede subir al responder. Podés cantar con cartas malas."],
+    ["Envido","Con dos cartas del mismo palo, sumá sus valores y 20. Las figuras valen cero. Con tres del mismo palo, usá las dos mejores. Sin pareja, cuenta el mayor valor individual. 7 y 6 de oro dan 33; 12 y 5 de copa dan 25. En empate gana el mano. Podés cantar en la primera baza antes de jugar tu primera carta. El envido puede tener prioridad al responder al truco. Los tantos se calculan automáticamente."],
     ["Cantos de envido","Envido vale 2 y real envido 3. Se permiten envido–envido, envido–real y envido–envido–real, terminando opcionalmente con falta envido. No se vuelve a envido después de real ni se sube después de falta. Rechazar el primer canto concede 1; rechazar una subida concede el total anterior."],
-    ["Falta envido y partido","Se juega a 30: 0–14 son malas y desde 15 son buenas. Variante elegida: si ambos están en malas, falta envido otorga al ganador lo necesario para llegar a 15. Si alguno está en buenas, otorga lo que le falta al jugador que va adelante para llegar a 30. Reemplaza los valores anteriores."],
-    ["Bots y amigos","Fácil usa decisiones poco consistentes. Medio ahorra cartas y hace bluffs situacionales. Difícil estima cartas desconocidas y adapta respuestas a los bluffs observados al revelar las manos. No consulta tu mano oculta para decidir. Para jugar con amigos, compartí el código. Cada uno elige su idioma. Conservá tu navegador para recuperar tu identidad anónima."]
+    ["Falta envido","Se juega a 30: 0–14 son malas y desde 15 son buenas. Variante elegida: si ambos están en malas, falta envido otorga al ganador lo necesario para llegar a 15. Si alguno está en buenas, otorga lo que le falta al jugador que va adelante para llegar a 30. Reemplaza los valores anteriores."],
+    ["Bots y Rabbit Hunt","Fácil toma decisiones poco consistentes; medio ahorra cartas y hace bluffs situacionales; difícil estima cartas desconocidas y adapta respuestas a los bluffs observados. Los bots no consultan tu mano oculta para decidir. Al terminar una mano con bot, Ver cartas del rival abre sus tres cartas originales, sin modificar puntos."],
+    ["Salas privadas","Compartí el código y entrá desde otro navegador o dispositivo. Cada jugador elige su idioma. El creador inicia la siguiente mano. Conservá los datos del navegador para recuperar tu identidad anónima."]
   ]:[
     ["Cards and strength","Use a 40-card Spanish deck without 8s or 9s. Each player receives three cards. Strongest to weakest: 1 of swords, 1 of clubs, 7 of swords, 7 of coins, all 3s, all 2s, other 1s, 12s, 11s, 10s, other 7s, 6s, 5s, 4s. The strongest four have a golden glow."],
-    ["Tricks and ties","The mano leads first. Each player plays a card; the stronger wins. The winner leads next. In this variant, the mano leads after a tie. Win two tricks to win the hand. If the first ties, the second decides; if the second ties, the first winner wins. If each wins one and the third ties, the first winner wins. If all tie, the mano wins."],
+    ["Tricks and ties","The mano leads first. The stronger card wins. The winner leads next; in this variant the mano leads after a tie. Win two tricks to win the hand. If the first ties, the second decides; if the second ties, the first winner wins. If each wins one and the third ties, the first winner wins. If all tie, the mano wins."],
     ["Truco and bluffing","A hand starts at 1 point. Truco raises it to 2, retruco to 3, and vale cuatro to 4. Accept, decline, or raise. Declining awards the previous value: 1, 2, or 3. Folding awards the accepted hand value. After accepting, only the accepting player can propose the next raise on their turn. You may also raise when responding. Bidding with weak cards is allowed."],
-    ["Envido","With two cards of one suit, add their values and 20. Face cards count as zero. With three matching suits, use the best pair. Without a pair, use your highest single value. 7 and 6 of coins give 33; 12 and 5 of cups give 25. The mano wins ties. Bid in the first trick before playing your first card; envido can take priority when responding to truco. Scores are calculated automatically."],
+    ["Envido","With two cards of one suit, add their values and 20. Face cards count as zero. With three matching suits, use the best pair. Without a pair, use your highest single value. 7 and 6 of coins give 33; 12 and 5 of cups give 25. The mano wins ties. Bid during the first trick before playing your first card. Envido can take priority when responding to truco. Scores are calculated automatically."],
     ["Envido bids","Envido is worth 2 and real envido 3. Chains include envido–envido, envido–real, and envido–envido–real, optionally ending in falta envido. No envido after real and no raise after falta. Declining the first bid awards 1; declining a raise awards the preceding total."],
-    ["Falta envido and the match","Play to 30. Scores 0–14 are malas; 15+ are buenas. Chosen variant: if both are in malas, falta awards the winner enough to reach 15. If either is in buenas, it awards the points the leading player needs to reach 30. It replaces earlier bid values."],
-    ["Bots and friends","Easy makes inconsistent decisions. Medium conserves cards and makes situational bluffs. Hard estimates unknown cards and adapts to bluffs observed when hands are revealed. It does not inspect your hidden hand to decide. Share a room code for multiplayer. Each player chooses their language. Keep your browser data to recover your anonymous identity."]
+    ["Falta envido","Play to 30. Scores 0–14 are malas; 15+ are buenas. Chosen variant: if both are in malas, falta awards the winner enough to reach 15. If either is in buenas, it awards the points the leading player needs to reach 30. It replaces earlier bid values."],
+    ["Bots and Rabbit Hunt","Easy makes inconsistent decisions; medium conserves cards and makes situational bluffs; hard estimates unknown cards and adapts to observed bluffs. Bots do not inspect your hidden hand to decide. After a bot hand ends, Rabbit Hunt opens the bot’s original three cards without changing points."],
+    ["Private rooms","Share the code and join from another browser or device. Each player chooses a language. The creator starts the next hand. Keep your browser data to recover your anonymous identity."]
   ];
   return h("section",{className:"panel guide"},
     h("h2",null,t.guide),
@@ -581,102 +738,115 @@ function Guide({t,lang}){
     h("p",{className:"muted"},t.casual)
   );
 }
+
+function stored(key,fallback){
+  try{return localStorage.getItem(key)||fallback;}catch(e){return fallback;}
+}
 function initialLanguage(){
-  try{const v=localStorage.getItem("truco-language");if(v==="es"||v==="en")return v;}catch(e){}
-  return (navigator.language||"en").startsWith("es")?"es":"en";
+  const v=stored("truco-language","");
+  return v==="es"||v==="en"?v:
+    (navigator.language||"en").startsWith("es")?"es":"en";
 }
 const configured=SUPABASE_URL.startsWith("https://")&&
   SUPABASE_PUBLIC_KEY.length>0&&!SUPABASE_PUBLIC_KEY.startsWith("YOUR_");
-const sb=configured&&window.supabase?window.supabase.createClient(SUPABASE_URL,SUPABASE_PUBLIC_KEY):null;
+const sb=configured&&window.supabase
+  ?window.supabase.createClient(SUPABASE_URL,SUPABASE_PUBLIC_KEY):null;
 
 function App(){
   const [lang,setLang]=useState(initialLanguage),t=TEXT[lang];
-  const [mode,setMode]=useState("bot"),[difficulty,setDifficulty]=useState("medium");
-  const [game,setGame]=useState(newGame),[room,setRoom]=useState(null),[uid,setUid]=useState(null);
-  const [code,setCode]=useState(""),[busy,setBusy]=useState(false),[error,setError]=useState("");
+  const [mode,setMode]=useState("bot");
+  const [difficulty,setDifficulty]=useState(()=>{
+    const v=stored("truco-difficulty","medium");
+    return ["easy","medium","hard"].includes(v)?v:"medium";
+  });
+  const [motion,setMotion]=useState(()=>stored("truco-motion","full"));
+  const [deviceReduced,setDeviceReduced]=useState(
+    ()=>matchMedia("(prefers-reduced-motion: reduce)").matches
+  );
+  const [game,setGame]=useState(newGame),[room,setRoom]=useState(null);
+  const [uid,setUid]=useState(null),[code,setCode]=useState("");
+  const [busy,setBusy]=useState(false),[error,setError]=useState("");
   const [notice,setNotice]=useState(""),[showGuide,setShowGuide]=useState(false);
-  const [holding,setHolding]=useState(false),[toast,setToast]=useState(null);
-  const busyRef=useRef(false),seenTricks=useRef(""),seenAnswer=useRef("");
+  const [rabbitOpen,setRabbitOpen]=useState(false);
+  const [revealRecap,setRevealRecap]=useState(false);
+  const [toast,setToast]=useState(null);
+  const [settled,setSettled]=useState({key:"",count:0});
+  const busyRef=useRef(false),seenAnswer=useRef("");
   const g=mode==="online"&&room?room.state:game;
   const me=mode==="bot"?0:room&&uid===room.player1?0:1;
   const waiting=mode==="online"&&(!room||!room.player2);
   const identityKey=mode==="online"&&room?room.id:"bot";
-  const trickKey=identityKey+":"+g.hand+":"+g.tricks.length;
-  const ending=g.phase!=="playing";
-  const q=g.pending;
+  const handKey=identityKey+":"+g.hand+":"+
+    g.hands.flat().map(c=>c.id).join(",");
+  const ending=g.phase!=="playing",q=g.pending;
+  const reduced=motion==="reduced"||deviceReduced;
+  const holding=g.tricks.length>0&&(
+    settled.key!==handKey||settled.count<g.tricks.length
+  );
 
   useEffect(()=>{
-    document.documentElement.lang=lang;
-    document.title=t.title;
+    document.documentElement.lang=lang;document.title=t.title;
     try{localStorage.setItem("truco-language",lang);}catch(e){}
   },[lang]);
-
-  /* Briefly show the completed pair, then move it into history.
-     Animation is local presentation, not a multiplayer state write. */
   useEffect(()=>{
-    if(seenTricks.current===trickKey)return;
-    seenTricks.current=trickKey;
-    if(!g.tricks.length){setHolding(false);return;}
-    setHolding(true);
-    const timer=setTimeout(()=>setHolding(false),1800);
-    return ()=>clearTimeout(timer);
-  },[trickKey]);
-
-const answerKey=identityKey+":"+g.hand+":"+g.log.length;
-
-useEffect(()=>{
-  // Find the most recent response, even if scores and points follow it.
-  let index=-1;
-  for(let i=g.log.length-1;i>=0;i--){
-    const e=g.log[i];
-    if(e && typeof e==="object" && e.type==="answer"){
-      index=i;
-      break;
-    }
-  }
-  if(index<0)return;
-
-  const response=g.log[index];
-  const responseId=identityKey+":"+g.hand+":"+index;
-
-  if(seenAnswer.current===responseId)return;
-  seenAnswer.current=responseId;
-
-  // Only notify about the opponent's response to your bid.
-  if(response.p===me)return;
-
-  let values=null;
-  let winner=null;
-
-  if(response.yes && response.label==="Envido"){
-    const scoreEvent=g.log.slice(index+1).find(e=>
-      e && typeof e==="object" && e.type==="envido"
+    try{
+      localStorage.setItem("truco-difficulty",difficulty);
+      localStorage.setItem("truco-motion",motion);
+    }catch(e){}
+  },[difficulty,motion]);
+  useEffect(()=>{
+    const query=matchMedia("(prefers-reduced-motion: reduce)");
+    const listener=()=>setDeviceReduced(query.matches);
+    query.addEventListener("change",listener);
+    return ()=>query.removeEventListener("change",listener);
+  },[]);
+  useEffect(()=>{
+    const count=g.tricks.length;
+    if(!count){setSettled({key:handKey,count:0});return;}
+    const timer=setTimeout(
+      ()=>setSettled({key:handKey,count}),
+      reduced?1000:2000
     );
+    return ()=>clearTimeout(timer);
+  },[handKey,g.tricks.length,reduced]);
+  useEffect(()=>{
+    setToast(null);setRabbitOpen(false);setRevealRecap(false);
+    seenAnswer.current="";
+  },[handKey]);
 
-    if(scoreEvent){
-      values=scoreEvent.values;
-      winner=values[0]===values[1]
-        ? g.mano
-        : values[0]>values[1]?0:1;
+  /* Find responses even when scoring events follow them. */
+  useEffect(()=>{
+    let index=-1;
+    for(let i=g.log.length-1;i>=0;i--){
+      if(g.log[i]&&typeof g.log[i]==="object"&&g.log[i].type==="answer"){
+        index=i;break;
+      }
     }
-  }
+    if(index<0)return;
+    const e=g.log[index],id=handKey+":"+index;
+    if(seenAnswer.current===id)return;
+    seenAnswer.current=id;
+    const isEnvido=e.kind==="envido"||e.label==="Envido";
+    if(e.p===me&&!isEnvido)return;
+    const following=g.log.slice(index+1);
+    const scores=e.yes&&isEnvido
+      ?following.find(x=>x&&x.type==="envido"):null;
+    const award=following.find(x=>x&&x.type==="points");
+    const values=scores?scores.values:null;
+    const winner=values
+      ?values[0]===values[1]?g.mano:values[0]>values[1]?0:1
+      :null;
+    setToast({
+      id,yes:e.yes,label:e.label,p:e.p,values,winner,
+      award:isEnvido&&award?award:null
+    });
+  },[handKey,g.log.length,me]);
 
-  setToast({
-    yes:response.yes,
-    label:response.label,
-    values,
-    winner
-  });
-},[answerKey,me]);
-
-// A separate timer prevents later history updates from cancelling expiry.
-useEffect(()=>{
-  if(!toast)return;
-  const timer=setTimeout(()=>setToast(null),4500);
-  return ()=>clearTimeout(timer);
-},[toast]);
-
-  useEffect(()=>{setToast(null);},[identityKey,g.hand]);
+  useEffect(()=>{
+    if(!toast)return;
+    const timer=setTimeout(()=>setToast(null),4500);
+    return ()=>clearTimeout(timer);
+  },[toast]);
 
   function acceptRoom(row){
     if(row)setRoom(prev=>prev&&prev.id===row.id&&prev.version>row.version?prev:row);
@@ -691,28 +861,39 @@ useEffect(()=>{
       if(result.error)throw result.error;
       user=result.data.user;
     }
-    setUid(user.id);return user.id;
+    setUid(user.id);
+    return user.id;
   }
   async function loadRoom(id){
     const result=await sb.from("truco_rooms").select("*").eq("id",id).single();
     if(result.error)throw result.error;
-    acceptRoom(result.data);return result.data;
+    acceptRoom(result.data);
+    return result.data;
   }
   useEffect(()=>{
     if(mode!=="online"||!room||!sb)return;
     let alive=true;
     async function refresh(){
-      const result=await sb.from("truco_rooms").select("*").eq("id",room.id).single();
-      if(!alive)return;
-      if(result.error)setError(result.error.message);
-      else acceptRoom(result.data);
+      try{
+        const result=await sb.from("truco_rooms")
+          .select("*").eq("id",room.id).single();
+        if(!alive)return;
+        if(result.error)setError(result.error.message);
+        else acceptRoom(result.data);
+      }catch(e){if(alive)setError(e.message);}
     }
     const channel=sb.channel("room:"+room.id)
-      .on("postgres_changes",{event:"UPDATE",schema:"public",table:"truco_rooms",filter:"id=eq."+room.id},
-        payload=>{if(alive)acceptRoom(payload.new);})
-      .subscribe(status=>{if(alive&&status==="SUBSCRIBED")refresh();});
+      .on("postgres_changes",{
+        event:"UPDATE",schema:"public",table:"truco_rooms",
+        filter:"id=eq."+room.id
+      },payload=>{if(alive)acceptRoom(payload.new);})
+      .subscribe(status=>{
+        if(alive&&status==="SUBSCRIBED")refresh();
+      });
     const timer=setInterval(refresh,5000);
-    return ()=>{alive=false;clearInterval(timer);sb.removeChannel(channel);};
+    return ()=>{
+      alive=false;clearInterval(timer);sb.removeChannel(channel);
+    };
   },[mode,room&&room.id]);
 
   async function withBusy(fn){
@@ -722,34 +903,38 @@ useEffect(()=>{
     finally{busyRef.current=false;setBusy(false);}
   }
   async function send(a){
-    if(holding)return;
+    if(holding||toast||rabbitOpen)return;
     await withBusy(async()=>{
       if(mode==="bot"){setGame(act(game,0,a));return;}
       if(!room||!room.player2)throw Error(t.waitFriend);
       if(a.type==="next"&&me!==0)throw Error(t.hostOnly);
       const state=act(room.state,me,a);
-      const result=await sb.rpc("update_truco_room",{i_id:room.id,i_version:room.version,i_state:state});
+      const result=await sb.rpc("update_truco_room",{
+        i_id:room.id,i_version:room.version,i_state:state
+      });
       if(result.error){await loadRoom(room.id);throw result.error;}
       if(!result.data||!result.data.length)throw Error(t.noData);
       acceptRoom(result.data[0]);
     });
   }
   useEffect(()=>{
-    if(mode!=="bot"||busy||holding||g.phase!=="playing")return;
+    if(mode!=="bot"||busy||holding||toast||rabbitOpen||ending)return;
     const actor=q?q.target:g.turn;
     if(actor!==1)return;
     const timer=setTimeout(()=>{
-      try{const a=botAction(game,1,difficulty);if(a)setGame(act(game,1,a));}
-      catch(e){setError(e.message);}
-    },950);
+      try{
+        const a=botAction(game,1,difficulty);
+        if(a)setGame(act(game,1,a));
+      }catch(e){setError(e.message);}
+    },1100);
     return ()=>clearTimeout(timer);
-  },[game,mode,difficulty,busy,holding]);
+  },[game,mode,difficulty,busy,holding,toast,rabbitOpen]);
 
-  function approveNew(){return waiting||window.confirm(t.confirm);}
+  function approveNew(){return ending||waiting||window.confirm(t.confirm);}
   function botMode(){
     if(!approveNew())return;
-    seenTricks.current="";setHolding(false);
-    setMode("bot");setRoom(null);setGame(newGame());setError("");setNotice("");
+    setMode("bot");setRoom(null);setGame(newGame());
+    setError("");setNotice("");
   }
   async function createRoom(){
     if(!approveNew())return;
@@ -760,7 +945,7 @@ useEffect(()=>{
       if(!result.data||!result.data.length)throw Error(t.noData);
       const row=result.data[0];acceptRoom(row);
       try{localStorage.setItem("truco-room",row.id);}catch(e){}
-      setMode("online");setNotice("");setHolding(false);
+      setMode("online");setNotice("");
     });
   }
   async function joinRoom(){
@@ -773,80 +958,137 @@ useEffect(()=>{
       if(!result.data||!result.data.length)throw Error(t.noData);
       acceptRoom(result.data[0]);
       try{localStorage.setItem("truco-room",result.data[0].id);}catch(e){}
-      setMode("online");setNotice("");setHolding(false);
+      setMode("online");setNotice("");
     });
   }
   async function recoverRoom(){
     await withBusy(async()=>{
       await identity();
-      let id;try{id=localStorage.getItem("truco-room");}catch(e){}
+      const id=stored("truco-room","");
       if(!id)throw Error(t.noRoom);
       await loadRoom(id);setMode("online");setNotice("");
     });
   }
 
-  const myTurn=!busy&&!waiting&&!holding&&!ending&&!q&&g.turn===me;
-  const responding=!waiting&&!holding&&!ending&&q&&q.target===me;
+  const blocked=busy||waiting||holding||toast||rabbitOpen;
+  const myTurn=!blocked&&!ending&&!q&&g.turn===me;
+  const responding=!blocked&&!ending&&q&&q.target===me;
   const resultText=w=>w===null?t.tie:w===me?t.wonTrick:t.lostTrick;
   const cardProps={t,lang};
-  const card=(c,size="",key)=>c?h(Card,{...cardProps,c,size,key:key||c.id}):h("div",{className:"slot",key},t.empty);
+  const card=(c,size="",key)=>c
+    ?h(Card,{...cardProps,c,size,key:key||c.id})
+    :h("div",{className:"slot",key},t.empty);
   const pairAt=i=>[g.played[me][i],g.played[1-me][i]];
-  const centerPair=holding&&g.tricks.length?pairAt(g.tricks.length-1)
+  const centerPair=holding?pairAt(g.tricks.length-1)
     :ending?[null,null]:[g.table[me],g.table[1-me]];
   const historyCount=holding?Math.max(0,g.tricks.length-1):g.tricks.length;
 
-  function actionButton(label,a,cls="",disabled=busy){
-    return h("button",{key:label,className:cls,disabled,onClick:()=>send(a)},label);
+  function opponentBadge(){
+    return mode==="bot"
+      ?h("span",{className:"botbadge "+difficulty},"Bot · "+t[difficulty])
+      :h("span",null,t.opponent);
+  }
+  function actionButton(label,a,cls=""){
+    return h("button",{
+      key:label,className:cls,disabled:!!blocked,onClick:()=>send(a)
+    },label);
   }
   function envidoButtons(pending){
-    return envidoOptions(pending).map(b=>actionButton(bidNames[b],{type:"envido",bid:b},"secondary"));
+    return envidoOptions(pending).map(b=>
+      actionButton(bidNames[b],{type:"envido",bid:b},"secondary")
+    );
   }
-
-  const status=waiting?t.waiting:
-    holding?resultText(g.tricks[g.tricks.length-1]):
-    ending?(g.phase==="finished"?(g.winner===me?t.wonGame:t.lostGame):(g.winner===me?t.wonHand:t.lostHand)):
-    q?(q.target===me?t.respond:t.waitingReply):g.turn===me?t.yourTurn:t.theirTurn;
+  const status=waiting?t.waiting:holding
+    ?resultText(g.tricks[g.tricks.length-1])
+    :ending
+      ?g.phase==="finished"
+        ?g.winner===me?t.wonGame:t.lostGame
+        :g.winner===me?t.wonHand:t.lostHand
+      :q?q.target===me?t.respond:t.waitingReply
+      :g.turn===me?t.yourTurn:t.theirTurn;
 
   function history(){
     return h("aside",{className:"panel sidebar"},
       h("h2",null,t.history),
       h("p",{className:"muted"},t.hand+" "+g.hand),
       !historyCount&&h("p",{className:"muted"},t.noHistory),
-      Array.from({length:historyCount},(_,i)=>h("div",{className:"historyitem",key:i},
+      Array.from({length:historyCount},(_,i)=>h("div",{
+        className:"historyitem",key:handKey+":"+i
+      },
         h("strong",null,t.trick+" "+(i+1)),
-        h("div",{className:"historylabels"},h("span",null,t.you),h("span",null,t.opponent)),
-        h("div",{className:"historypair"},pairAt(i).map((c,j)=>card(c,"small",i+"-"+j))),
+        h("div",{className:"historylabels"},
+          h("span",null,t.you),h("span",null,t.opponent)),
+        h("div",{className:"historypair"},
+          pairAt(i).map((c,j)=>card(c,"small",i+"-"+j))),
         h("div",{className:"historyresult"},resultText(g.tricks[i]))
       ))
     );
   }
-
   function bidPopup(){
-    if(!q||ending||holding||waiting)return null;
-    const label=q.kind==="truco"?trucoName(q.level):q.chain.map(b=>bidNames[b]).join(" + ");
-    return h("div",{className:"bidoverlay"},
-      h("section",{className:"bidpanel",role:"dialog","aria-labelledby":"bid-title","aria-describedby":"bid-description"},
-        h("div",{className:"badge"},q.from===me?t.yourBid:t.raised),
-        h("h2",{id:"bid-title"},label),
-        h("p",{id:"bid-description"},
-          q.kind==="truco"?`${t.bidValue} ${q.level} ${t.points}.`:t.envidoHint),
-        q.kind==="envido"&&q.chain.includes("falta")&&h("p",{className:"muted"},t.faltaHint),
-        responding?h(React.Fragment,null,
-          h("div",{className:"actions"},
-            actionButton(t.accept,{type:"answer",yes:true}),
-            actionButton(t.decline,{type:"answer",yes:false},"danger"),
-            q.kind==="truco"&&q.level<4&&actionButton(trucoName(q.level+1),{type:"truco"},"goldbutton"),
-            q.kind==="envido"&&envidoButtons(q)
-          ),
-          q.kind==="truco"&&canEnvido(g,me)&&h(React.Fragment,null,
-            h("p",{className:"muted",style:{marginTop:18}},t.bidFirst),
-            h("div",{className:"actions"},envidoButtons(null))),
-          q.kind==="truco"&&h("p",{className:"muted",style:{marginTop:15}},t.previous)
-        ):h("p",{className:"muted",role:"status"},t.opponentRespond)
-      )
+    if(!q||ending||holding||waiting||toast)return null;
+    const label=q.kind==="truco"
+      ?trucoName(q.level):q.chain.map(b=>bidNames[b]).join(" + ");
+    return h(Modal,{kind:"bid",label,key:"bid"},
+      h("div",{className:"badge"},q.from===me?t.yourBid:t.raised),
+      h("h2",null,label),
+      h("p",null,q.kind==="truco"
+        ?`${t.bidValue} ${q.level} ${t.points}.`:t.envidoHint),
+      q.kind==="envido"&&q.chain.includes("falta")&&
+        h("p",{className:"muted"},t.faltaHint),
+      responding?h(React.Fragment,null,
+        h("div",{className:"actions"},
+          actionButton(t.accept,{type:"answer",yes:true}),
+          actionButton(t.decline,{type:"answer",yes:false},"danger"),
+          q.kind==="truco"&&q.level<4&&
+            actionButton(trucoName(q.level+1),{type:"truco"},"goldbutton"),
+          q.kind==="envido"&&envidoButtons(q)),
+        q.kind==="truco"&&canEnvido(g,me)&&h(React.Fragment,null,
+          h("p",{className:"muted",style:{marginTop:18}},t.bidFirst),
+          h("div",{className:"actions"},envidoButtons(null))),
+        q.kind==="truco"&&h("p",{
+          className:"muted",style:{marginTop:15}
+        },t.previous)
+      ):h("p",{className:"muted",role:"status"},t.opponentRespond)
     );
   }
-
+  function resultPopup(){
+    if(!toast)return null;
+    const label=toast.p===me
+      ?toast.yes?t.youAccepted:t.youDeclined
+      :toast.yes?t.accepted:t.declined;
+    return h(Modal,{
+      kind:"resultpopup",label,onClose:()=>setToast(null),key:toast.id
+    },
+      h("h2",{className:toast.yes?"wintext":"losstext"},label),
+      h("p",{style:{fontWeight:800,fontSize:"1.3rem"}},toast.label),
+      toast.values&&h(React.Fragment,null,
+        h("div",{className:"resultnumbers"},
+          h("div",null,t.you,h("strong",null,toast.values[me])),
+          h("div",null,t.opponent,h("strong",null,toast.values[1-me]))),
+        h("p",{className:toast.winner===me?"wintext":"losstext"},
+          toast.winner===me?t.wonEnvido:t.lostEnvido),
+        toast.values[0]===toast.values[1]&&
+          h("p",{className:"muted"},t.tiedEnvido)
+      ),
+      toast.award&&h("p",null,
+        `${toast.award.p===me?t.you:t.opponent}: +${toast.award.n} ${t.points}`),
+      h("button",{className:"goldbutton",onClick:()=>setToast(null)},t.continue)
+    );
+  }
+  function rabbitPopup(){
+    if(!rabbitOpen||mode!=="bot"||!ending)return null;
+    return h(Modal,{
+      kind:"rabbit",label:t.rabbitTitle,
+      onClose:()=>setRabbitOpen(false),key:"rabbit"
+    },
+      opponentBadge(),
+      h("h2",{style:{marginTop:15}},t.rabbitTitle),
+      h("div",{className:"cards",style:{margin:"24px 0"}},
+        g.hands[1-me].map(c=>card(c))),
+      h("p",{className:"muted"},t.rabbitHelp),
+      h("button",{className:"goldbutton",onClick:()=>setRabbitOpen(false)},t.close)
+    );
+  }
   function runChecks(){
     try{
       const check=(v,n)=>{if(!v)throw Error(n);};
@@ -865,156 +1107,363 @@ useEffect(()=>{
       check(handWinner([0,1],0)===undefined,"Unresolved hand");
       check(falta({points:[4,8]},0)===11,"Falta malas");
       check(falta({points:[18,22]},0)===8,"Falta buenas");
-      let x=newGame();x=act(x,0,{type:"truco"});x=act(x,1,{type:"answer",yes:false});
+      let x=newGame();
+      x=act(x,0,{type:"truco"});
+      x=act(x,1,{type:"answer",yes:false});
       check(x.points[0]===1&&x.phase==="done","Declined truco");
-      x=newGame();x=act(x,0,{type:"truco"});x=act(x,1,{type:"envido",bid:"envido"});
+      x=newGame();
+      x=act(x,0,{type:"truco"});
+      x=act(x,1,{type:"envido",bid:"envido"});
       x=act(x,0,{type:"answer",yes:false});
       check(x.pending.kind==="truco","Envido priority");
       setNotice(t.passed);setError("");
     }catch(e){setError(e.message);}
   }
 
-  return h("main",null,
+  return h("main",{
+    "data-hand-key":handKey,"data-motion":reduced?"reduced":"full"
+  },
     h("header",{className:"panel row between"},
-      h("div",null,h("h1",null,t.title),h("span",{className:"muted"},t.subtitle)),
+      h("div",null,h("h1",null,t.title),
+        h("span",{className:"muted"},t.subtitle)),
       h("div",{className:"row"},
-        h("label",null,t.language,h("select",{value:lang,onChange:e=>setLang(e.target.value)},
-          h("option",{value:"en"},"English"),h("option",{value:"es"},"Español"))),
-        h("button",{className:"secondary",onClick:()=>setShowGuide(!showGuide)},showGuide?t.closeGuide:t.guide)
-      )
+        h("label",null,t.language,
+          h("select",{value:lang,onChange:e=>setLang(e.target.value)},
+            h("option",{value:"en"},"English"),
+            h("option",{value:"es"},"Español"))),
+        h("button",{
+          className:"secondary",onClick:()=>setShowGuide(!showGuide)
+        },showGuide?t.closeGuide:t.guide))
     ),
     h("section",{className:"panel"},
       h("div",{className:"row"},
         h("label",null,t.difficulty,
-          h("select",{value:difficulty,disabled:busy,onChange:e=>setDifficulty(e.target.value)},
-            ["easy","medium","hard"].map(d=>h("option",{key:d,value:d},t[d])))),
+          h("select",{
+            className:difficulty,value:difficulty,
+            disabled:busy||mode==="online",
+            onChange:e=>setDifficulty(e.target.value)
+          },["easy","medium","hard"].map(d=>
+            h("option",{key:d,value:d},t[d])))),
         h("button",{onClick:botMode,disabled:busy},t.newBot),
         h("button",{onClick:createRoom,disabled:busy||!sb},t.create),
-        h("input",{value:code,maxLength:6,placeholder:t.code,"aria-label":t.code,onChange:e=>setCode(e.target.value.toUpperCase())}),
+        h("input",{
+          value:code,maxLength:6,placeholder:t.code,"aria-label":t.code,
+          onChange:e=>setCode(e.target.value.toUpperCase())
+        }),
         h("button",{onClick:joinRoom,disabled:busy||!sb},t.join),
-        h("button",{className:"secondary",onClick:recoverRoom,disabled:busy||!sb},t.recover)
-      ),
-      !sb&&h("p",{className:"muted",style:{marginTop:12,marginBottom:0}},t.botOnly),
-      mode==="online"&&room&&h("p",{style:{marginTop:12,marginBottom:0}},
-        t.room+": ",h("strong",{className:"roomcode"},room.code)," · ",t.player+" "+(me+1),
-        h("br"),h("span",{className:"muted"},t.roomHelp))
+        h("button",{
+          className:"secondary",onClick:recoverRoom,disabled:busy||!sb
+        },t.recover)),
+      h("div",{className:"row",style:{marginTop:12}},
+        h("label",null,t.motion,
+          h("select",{value:motion,onChange:e=>setMotion(e.target.value)},
+            h("option",{value:"full"},t.fullMotion),
+            h("option",{value:"reduced"},t.lessMotion))),
+        deviceReduced&&h("span",{className:"muted"},t.deviceReduced)),
+      !sb&&h("p",{
+        className:"muted",style:{marginTop:12,marginBottom:0}
+      },t.botOnly),
+      mode==="online"&&room&&h("p",{
+        style:{marginTop:12,marginBottom:0}
+      },t.room+": ",h("strong",{className:"roomcode"},room.code),
+        " · ",t.player+" "+(me+1),h("br"),
+        h("span",{className:"muted"},t.roomHelp))
     ),
     error&&h("p",{className:"panel error",role:"alert"},error),
     notice&&h("p",{className:"panel notice",role:"status"},notice),
     showGuide&&h(Guide,{t,lang}),
     h("section",{className:"panel scorebar"},
-      h("div",{className:"score"},h("span",null,t.you),h("strong",null,g.points[me])),
+      h("div",{className:"score"},
+        h("span",null,t.you),h("strong",null,g.points[me])),
       h("div",{className:"handinfo"},
         h("strong",null,t.hand+" "+g.hand),
         h("p",{style:{margin:"5px 0"}},t.value+": "+g.truco.value),
-        h("span",{className:"badge"+(!ending&&!q&&g.turn===me?" turn":"")},g.mano===me?t.lead:t.otherLead)),
-      h("div",{className:"score opponent"},h("span",null,t.opponent),h("strong",null,g.points[1-me]))
+        h("span",{
+          className:"badge"+(!ending&&!q&&g.turn===me?" turn":"")
+        },g.mano===me?t.lead:t.otherLead)),
+      h("div",{className:"score opponent"},
+        opponentBadge(),h("strong",null,g.points[1-me]))
     ),
     h("div",{className:"layout"},
       h("section",{className:"felt","aria-label":t.current},
-        h("p",{className:"feltlabel"},t.theirCards),
-        h("div",{className:"cards"},
-          g.hands[1-me].map(c=>h(Card,{...cardProps,key:c.id,back:true}))),
+        h("p",{className:"feltlabel"},opponentBadge()),
+        h("div",{className:"cards opponent-hand"},
+          g.hands[1-me].map(c=>h(Card,{
+            ...cardProps,key:c.id,back:true
+          }))),
         h("div",{className:"stage"},
-          h("div",{className:"status"+(holding?" result":""),role:"status","aria-live":"polite"},status),
+          h("div",{
+            className:"status"+(holding?" result":""),
+            role:"status","aria-live":"polite"
+          },status),
           h("div",{className:"pair"},
-            h("div",null,h("span",{className:"feltlabel"},t.you),card(centerPair[0])),
+            h("div",null,
+              h("span",{className:"feltlabel"},t.you),card(centerPair[0])),
             h("span",{className:"vs"},"VS"),
-            h("div",null,h("span",{className:"feltlabel"},t.opponent),card(centerPair[1]))
-          )
-        ),
+            h("div",null,
+              h("span",{className:"feltlabel"},opponentBadge()),
+              card(centerPair[1])))),
         h("p",{className:"feltlabel"},t.yourCards),
-        h("div",{className:"cards"},
+        h("div",{className:"cards player-hand"},
           g.hands[me].map(c=>{
             const used=g.played[me].some(x=>x.id===c.id);
-            return h(Card,{...cardProps,key:c.id,c,used,disabled:!myTurn||used,onClick:()=>send({type:"play",id:c.id})});
+            return h(Card,{
+              ...cardProps,key:c.id,c,used,disabled:!myTurn||used,
+              onClick:()=>send({type:"play",id:c.id})
+            });
           })),
-        h("p",{className:"handcaption"},t.envidoScore+": "+envido(g.hands[me])),
+        h("p",{className:"handcaption"},
+          t.envidoScore+": "+envido(g.hands[me])),
         myTurn&&h("div",{className:"actions"},
-          canTruco(g,me)&&actionButton(trucoName(g.truco.value+1),{type:"truco"},"goldbutton"),
+          canTruco(g,me)&&actionButton(
+            trucoName(g.truco.value+1),{type:"truco"},"goldbutton"),
           canEnvido(g,me)&&envidoButtons(null),
-          actionButton(t.fold,{type:"fold"},"danger")
-        ),
+          actionButton(t.fold,{type:"fold"},"danger")),
         ending&&!holding&&h("div",{className:"actions"},
-          g.phase==="done"&&(mode==="bot"||me===0)&&actionButton(t.next,{type:"next"},"goldbutton"),
-          g.phase==="done"&&mode==="online"&&me===1&&h("span",{className:"status"},t.hostNext),
-          g.phase==="finished"&&h("span",{className:"status"},t.restart)
-        ),
-toast&&!q&&!holding&&h("div",{
-  className:"toast",
-  role:"status",
-  "aria-live":"polite",
-  style:{maxWidth:"90%",width:360}
-},
-  h("div",{
-    style:{
-      fontSize:"1.15rem",
-      color:toast.yes?"#244c38":"#992627"
-    }
-  },`${toast.yes?t.accepted:t.declined}: ${toast.label}`),
-
-  toast.values&&h(React.Fragment,null,
-    h("div",{
-      style:{
-        display:"flex",
-        justifyContent:"space-around",
-        gap:20,
-        marginTop:14
-      }
-    },
-      h("div",null,
-        h("div",null,t.you),
-        h("strong",{style:{fontSize:"2rem"}},toast.values[me])
-      ),
-      h("div",null,
-        h("div",null,t.opponent),
-        h("strong",{style:{fontSize:"2rem"}},toast.values[1-me])
-      )
-    ),
-    h("div",{
-      style:{
-        marginTop:12,
-        color:toast.winner===me?"#244c38":"#992627"
-      }
-    },lang==="es"
-      ? toast.winner===me?"¡Ganaste el envido!":"El rival ganó el envido."
-      : toast.winner===me?"You won the envido!":"Opponent won the envido."
-    ),
-    toast.values[0]===toast.values[1]&&h("div",{
-      style:{fontSize:".85rem",marginTop:6}
-    },lang==="es"
-      ? "Empate de tantos: gana el mano."
-      : "Tied scores: the mano wins."
-    )
-  )
-),
-        bidPopup()
+          mode==="bot"&&h("button",{
+            className:"secondary",disabled:!!toast,
+            onClick:()=>setRabbitOpen(true)
+          },t.rabbit),
+          g.phase==="done"&&(mode==="bot"||me===0)&&
+            actionButton(t.next,{type:"next"},"goldbutton"),
+          g.phase==="done"&&mode==="online"&&me===1&&
+            h("span",{className:"status"},t.hostNext),
+          g.phase==="finished"&&h("span",{className:"status"},t.restart))
       ),
       history()
     ),
-    ending&&!holding&&h("section",{className:"panel",style:{marginTop:16}},
+    ending&&!holding&&h("section",{
+      className:"panel recap",style:{marginTop:16}
+    },
       h("h2",null,t.recap),
       h("p",{className:"badge"},status),
-      h("div",{className:"recapgrid"},
+      h("div",{className:"actions",style:{marginBottom:18}},
+        h("button",{
+          className:"secondary",onClick:()=>setRevealRecap(!revealRecap)
+        },revealRecap?t.hide:t.reveal)),
+      revealRecap&&h("div",{className:"recapgrid"},
         [me,1-me].map(p=>h("div",{key:p},
           h("h3",null,p===me?t.yourCards:t.theirCards),
-          h("div",{className:"cards"},g.hands[p].map(c=>card(c,"medium",p+"-"+c.id)))
-        ))
-      )
+          h("div",{className:"cards"},
+            g.hands[p].map(c=>card(c,"medium",p+"-"+c.id))))))
     ),
     h("details",{className:"panel",style:{marginTop:16}},
       h("summary",null,t.events),
-      h("ol",{className:"log"},g.log.map((e,i)=>h("li",{key:i},logText(e,t,lang))))
-    ),
+      h("ol",{className:"log"},
+        g.log.map((e,i)=>h("li",{key:i},logText(e,t,lang))))),
     h("section",{className:"panel row between"},
       h("span",{className:"muted"},t.notice),
-      h("button",{className:"secondary",onClick:runChecks},t.test)
-    ),
-    h("footer",null,t.casual)
+      h("button",{className:"secondary",onClick:runChecks},t.test)),
+    h("footer",null,t.casual),
+    resultPopup(),
+    !toast&&bidPopup(),
+    !toast&&rabbitPopup()
   );
 }
 ReactDOM.createRoot(document.getElementById("root")).render(h(App));
 </script>
-<script src="./animations.js"></script>
+
+<script>
+/* Embedded animations: no animations.js file is needed. */
+(()=>{
+  "use strict";
+  const root=document.getElementById("root");
+  const device=matchMedia("(prefers-reduced-motion: reduce)");
+  let previous=null,scheduled=false;
+  const flights=new Set(),running=new Set();
+
+  function reduced(){
+    return device.matches||
+      root.querySelector("main[data-motion]")?.dataset.motion==="reduced";
+  }
+  function animate(el,frames,options={}){
+    if(!el||reduced()||!el.animate)return null;
+    const a=el.animate(frames,{
+      duration:600,easing:"cubic-bezier(.2,.7,.25,1)",...options
+    });
+    running.add(a);
+    const done=()=>running.delete(a);
+    a.addEventListener("finish",done,{once:true});
+    a.addEventListener("cancel",done,{once:true});
+    return a;
+  }
+  function snap(el){
+    if(!el)return null;
+    const r=el.getBoundingClientRect();
+    return {
+      el,clone:el.cloneNode(true),
+      x:r.left,y:r.top,w:r.width,h:r.height,
+      text:el.textContent.trim()
+    };
+  }
+  function cards(selector){
+    const result=new Map();
+    root.querySelectorAll(selector).forEach(el=>{
+      result.set(el.dataset.cardId,snap(el));
+    });
+    return result;
+  }
+  function capture(){
+    const main=root.querySelector("main[data-hand-key]");
+    if(!main)return null;
+    return {
+      key:main.dataset.handKey,
+      motion:main.dataset.motion,
+      hand:cards(".player-hand [data-card-id]"),
+      opponent:Array.from(
+        root.querySelectorAll(".opponent-hand .card")
+      ).map(snap),
+      center:cards(".stage .pair [data-card-id]"),
+      history:cards(".sidebar [data-card-id]"),
+      modal:snap(root.querySelector(".modalpanel")),
+      scores:Array.from(root.querySelectorAll(".score>strong")).map(snap),
+      status:snap(root.querySelector(".stage .status")),
+      recap:root.querySelector(".recapgrid")
+    };
+  }
+  function fly(source,dest,duration=650){
+    if(reduced()||!source||!dest||!source.w||!source.h)return;
+    const clone=source.clone.cloneNode(true);
+    clone.classList.remove("used");
+    clone.classList.add("motion-clone");
+    clone.setAttribute("aria-hidden","true");
+    clone.setAttribute("tabindex","-1");
+    clone.removeAttribute("id");
+    clone.querySelectorAll("[id]").forEach(el=>el.removeAttribute("id"));
+    Object.assign(clone.style,{
+      left:source.x+"px",top:source.y+"px",
+      width:source.w+"px",height:source.h+"px"
+    });
+    document.body.appendChild(clone);flights.add(clone);
+
+    const dx=dest.x-source.x,dy=dest.y-source.y;
+    const sx=dest.w/source.w,sy=dest.h/source.h;
+    const tilt=dx<0?-15:15;
+    const a=animate(clone,[
+      {transform:"translate(0,0) scale(1) rotate(0deg)",offset:0},
+      {
+        transform:`translate(${dx*.45}px,${dy*.45-50}px) scale(1.12) rotate(${tilt}deg)`,
+        offset:.45
+      },
+      {
+        transform:`translate(${dx}px,${dy-8}px) scale(${sx*1.04},${sy*1.04}) rotate(-3deg)`,
+        offset:.86
+      },
+      {
+        transform:`translate(${dx}px,${dy}px) scale(${sx},${sy}) rotate(0deg)`,
+        offset:1
+      }
+    ],{duration});
+    animate(dest.el,[
+      {opacity:0,offset:0},
+      {opacity:0,offset:.88},
+      {opacity:1,offset:1}
+    ],{duration});
+    const remove=()=>{clone.remove();flights.delete(clone);};
+    if(a){
+      a.addEventListener("finish",remove,{once:true});
+      a.addEventListener("cancel",remove,{once:true});
+    }else remove();
+  }
+  function pop(el){
+    animate(el,[
+      {opacity:0,transform:"translateY(45px) scale(.65)",offset:0},
+      {opacity:1,transform:"translateY(-8px) scale(1.06)",offset:.7},
+      {opacity:1,transform:"translateY(0) scale(1)",offset:1}
+    ],{duration:550});
+  }
+  function update(){
+    scheduled=false;
+    const now=capture();
+    if(!now)return;
+    const old=previous;previous=now;
+    if(reduced())return;
+    const newHand=!old||old.key!==now.key;
+    if(newHand){
+      root.querySelectorAll(".felt>.cards .card").forEach((el,i)=>{
+        animate(el,[
+          {
+            opacity:0,
+            transform:"translateY(-65px) rotate(-16deg) scale(.7)",offset:0
+          },
+          {
+            opacity:1,
+            transform:"translateY(8px) rotate(3deg) scale(1.04)",offset:.8
+          },
+          {opacity:1,transform:"translateY(0) rotate(0deg) scale(1)",offset:1}
+        ],{duration:650,delay:(i%3)*100});
+      });
+    }else{
+      now.center.forEach((dest,key)=>{
+        if(old.center.has(key))return;
+        const source=old.hand.get(key);
+        if(source)fly(source,dest);
+        else if(old.opponent.length){
+          /* Animate only a card that is already public.
+             This script never reads hidden opponent hand data. */
+          const origin=old.opponent[Math.floor(old.opponent.length/2)];
+          fly({...origin,clone:dest.clone},dest);
+        }else pop(dest.el);
+      });
+      now.history.forEach((dest,key)=>{
+        if(old.history.has(key))return;
+        const source=old.center.get(key);
+        if(source)fly(source,dest,700);
+        else pop(dest.el);
+      });
+      now.scores.forEach((score,i)=>{
+        if(!old.scores[i]||score.text===old.scores[i].text)return;
+        animate(score.el,[
+          {transform:"scale(1)",offset:0},
+          {transform:"scale(1.35)",color:"#ad7000",offset:.4},
+          {transform:"scale(.96)",offset:.8},
+          {transform:"scale(1)",offset:1}
+        ],{duration:750});
+      });
+    }
+    if(now.modal&&(
+      !old?.modal||
+      now.modal.el!==old.modal.el||
+      now.modal.text!==old.modal.text
+    ))pop(now.modal.el);
+    if(now.status&&old?.status&&now.status.text!==old.status.text){
+      animate(now.status.el,[
+        {transform:"scale(.92)",opacity:.4},
+        {transform:"scale(1.06)",opacity:1},
+        {transform:"scale(1)",opacity:1}
+      ],{duration:420});
+    }
+    if(now.recap&&!old?.recap){
+      animate(now.recap,[
+        {opacity:0,transform:"translateY(35px)"},
+        {opacity:1,transform:"translateY(0)"}
+      ],{duration:600});
+    }
+  }
+  function schedule(){
+    if(scheduled)return;
+    scheduled=true;requestAnimationFrame(update);
+  }
+  function clear(){
+    running.forEach(a=>a.cancel());running.clear();
+    flights.forEach(el=>el.remove());flights.clear();
+    previous=capture();
+  }
+  const observer=new MutationObserver(records=>{
+    if(records.some(r=>r.type==="attributes"&&r.attributeName==="data-motion"))
+      clear();
+    schedule();
+  });
+  observer.observe(root,{
+    childList:true,subtree:true,characterData:true,
+    attributes:true,attributeFilter:["data-hand-key","data-motion"]
+  });
+  window.addEventListener("scroll",clear,{passive:true});
+  window.addEventListener("resize",clear);
+  device.addEventListener("change",clear);
+  console.info("Truco: embedded animations loaded.");
+  schedule();
+})();
+</script>
 </body>
 </html>
