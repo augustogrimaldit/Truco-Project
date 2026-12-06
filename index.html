@@ -771,6 +771,7 @@ function App(){
   const [busy,setBusy]=useState(false),[error,setError]=useState("");
   const [notice,setNotice]=useState(""),[showGuide,setShowGuide]=useState(false);
   const [rabbitOpen,setRabbitOpen]=useState(false);
+  const [rankingsOpen,setRankingsOpen]=useState(false);
   const [revealRecap,setRevealRecap]=useState(false);
   const [toast,setToast]=useState(null);
   const [settled,setSettled]=useState({key:"",count:0});
@@ -1092,6 +1093,60 @@ function App(){
       h("button",{className:"goldbutton",onClick:()=>setRabbitOpen(false)},t.close)
     );
   }
+  function rankingsPopup(){
+    if(!rankingsOpen)return null;
+
+    const es=lang==="es";
+    const title=es?"Fuerza de cartas":"Card rankings";
+
+    const rows=[
+      [14,es?"1 de espada":"1 of swords",{s:"espada",n:1,id:"espada1"}],
+      [13,es?"1 de basto":"1 of clubs",{s:"basto",n:1,id:"basto1"}],
+      [12,es?"7 de espada":"7 of swords",{s:"espada",n:7,id:"espada7"}],
+      [11,es?"7 de oro":"7 of coins",{s:"oro",n:7,id:"oro7"}],
+      [10,es?"Todos los 3":"All 3s"],
+      [9,es?"Todos los 2":"All 2s"],
+      [8,es?"1 de oro y copa":"1 of coins and cups"],
+      [7,es?"Todos los 12":"All 12s"],
+      [6,es?"Todos los 11":"All 11s"],
+      [5,es?"Todos los 10":"All 10s"],
+      [4,es?"7 de basto y copa":"7 of clubs and cups"],
+      [3,es?"Todos los 6":"All 6s"],
+      [2,es?"Todos los 5":"All 5s"],
+      [1,es?"Todos los 4":"All 4s"]
+    ];
+
+    return h(Modal,{
+      kind:"rankings",
+      label:title,
+      onClose:()=>setRankingsOpen(false),
+      key:"rankings"
+    },
+      h("h2",null,title),
+      h("p",{className:"muted"},
+        es?"De mayor a menor. Las cartas del mismo grupo empatan."
+          :"Strongest to weakest. Cards in the same group tie."),
+      rows.map(([value,label,c])=>h("div",{
+        key:value,
+        style:{
+          display:"flex",
+          alignItems:"center",
+          gap:15,
+          textAlign:"left",
+          borderTop:"1px solid #d9ccb5",
+          padding:"10px 0"
+        }
+      },
+        c&&h(Card,{...cardProps,c,size:"small"}),
+        h("span",{style:{fontWeight:c?800:600}},label)
+      )),
+      h("button",{
+        className:"goldbutton",
+        style:{marginTop:15},
+        onClick:()=>setRankingsOpen(false)
+      },t.close)
+    );
+  }
   function runChecks(){
     try{
       const check=(v,n)=>{if(!v)throw Error(n);};
@@ -1130,6 +1185,10 @@ function App(){
       h("div",null,h("h1",null,t.title),
         h("span",{className:"muted"},t.subtitle)),
       h("div",{className:"row"},
+        h("button",{
+          className:"secondary",
+          onClick:()=>setRankingsOpen(true)
+        },lang==="es"?"Fuerza de cartas":"Card rankings"),
         h("label",null,t.language,
           h("select",{value:lang,onChange:e=>setLang(e.target.value)},
             h("option",{value:"en"},"English"),
@@ -1191,8 +1250,10 @@ function App(){
       h("section",{className:"felt","aria-label":t.current},
         h("p",{className:"feltlabel"},opponentBadge()),
         h("div",{className:"cards opponent-hand"},
-          g.hands[1-me].map(c=>h(Card,{
-            ...cardProps,key:c.id,back:true
+          available(g,1-me).map(c=>h(Card,{
+            ...cardProps,
+            key:c.id,
+            back:true
           }))),
         h("div",{className:"stage"},
           h("div",{
@@ -1208,13 +1269,13 @@ function App(){
               card(centerPair[1])))),
         h("p",{className:"feltlabel"},t.yourCards),
         h("div",{className:"cards player-hand"},
-          g.hands[me].map(c=>{
-            const used=g.played[me].some(x=>x.id===c.id);
-            return h(Card,{
-              ...cardProps,key:c.id,c,used,disabled:!myTurn||used,
-              onClick:()=>send({type:"play",id:c.id})
-            });
-          })),
+          available(g,me).map(c=>h(Card,{
+            ...cardProps,
+            key:c.id,
+            c,
+            disabled:!myTurn,
+            onClick:()=>send({type:"play",id:c.id})
+          }))),
         h("p",{className:"handcaption"},
           t.envidoScore+": "+envido(g.hands[me])),
         myTurn&&h("div",{className:"actions"},
@@ -1258,6 +1319,7 @@ function App(){
       h("span",{className:"muted"},t.notice),
       h("button",{className:"secondary",onClick:runChecks},t.test)),
     h("footer",null,t.casual),
+    rankingsPopup(),
     resultPopup(),
     !toast&&bidPopup(),
     !toast&&rabbitPopup()
