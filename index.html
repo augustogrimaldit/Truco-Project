@@ -173,6 +173,75 @@ footer{color:#ebe4d4;padding:10px 3px;font-size:.85rem}
   *,*::before,*::after{animation:none!important;transition:none!important}
   button:hover:enabled{transform:none!important}
 }
+/* Winning-trick spotlight: starts after the card lands. */
+.pair > [data-trick-result="win"] > .card {
+  animation: trickWinner 450ms ease-out 700ms forwards;
+}
+
+.pair > [data-trick-result="lose"] > .card {
+  animation: trickLoser 350ms ease-out 700ms forwards;
+}
+
+.pair > [data-trick-result="tie"] > .card {
+  animation: trickTie 700ms ease-in-out 700ms;
+}
+
+@keyframes trickWinner {
+  from {
+    transform: translateY(0) scale(1);
+  }
+  to {
+    transform: translateY(-10px) scale(1.08);
+    outline: 3px solid #ffe299;
+    outline-offset: 4px;
+    filter: brightness(1.08);
+  }
+}
+
+@keyframes trickLoser {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: .55;
+  }
+}
+
+@keyframes trickTie {
+  0%, 100% {
+    transform: scale(1);
+  }
+  50% {
+    transform: scale(1.08);
+    filter: brightness(1.15);
+  }
+}
+
+/* Show the result without movement for reduced-motion users. */
+@media (prefers-reduced-motion: reduce) {
+  .pair > [data-trick-result="win"] > .card {
+    outline: 3px solid #ffe299;
+    outline-offset: 4px;
+  }
+
+  .pair > [data-trick-result="lose"] > .card {
+    opacity: .55;
+  }
+}
+
+/* Also respect the game's own Reduced motion selector. */
+main[data-motion="reduced"] .pair > [data-trick-result] > .card {
+  animation: none;
+}
+
+main[data-motion="reduced"] .pair > [data-trick-result="win"] > .card {
+  outline: 3px solid #ffe299;
+  outline-offset: 4px;
+}
+
+main[data-motion="reduced"] .pair > [data-trick-result="lose"] > .card {
+  opacity: .55;
+}
 </style>
 </head>
 <body>
@@ -986,6 +1055,14 @@ function App(){
   const centerPair=holding?pairAt(g.tricks.length-1)
     :ending?[null,null]:[g.table[me],g.table[1-me]];
   const historyCount=holding?Math.max(0,g.tricks.length-1):g.tricks.length;
+  function trickResultFor(player){
+    if(!holding)return undefined;
+
+    const winner=g.tricks[g.tricks.length-1];
+
+    if(winner===null)return "tie";
+    return winner===player?"win":"lose";
+  }
 
   function opponentBadge(){
     return mode==="bot"
@@ -1261,10 +1338,11 @@ function App(){
             role:"status","aria-live":"polite"
           },status),
           h("div",{className:"pair"},
-            h("div",null,
-              h("span",{className:"feltlabel"},t.you),card(centerPair[0])),
+            h("div",{"data-trick-result":trickResultFor(me)},
+              h("span",{className:"feltlabel"},t.you),
+              card(centerPair[0])),
             h("span",{className:"vs"},"VS"),
-            h("div",null,
+            h("div",{"data-trick-result":trickResultFor(1-me)},
               h("span",{className:"feltlabel"},opponentBadge()),
               card(centerPair[1])))),
         h("p",{className:"feltlabel"},t.yourCards),
